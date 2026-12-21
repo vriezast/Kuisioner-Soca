@@ -14,6 +14,80 @@
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
     body { margin: 0; min-height: 100vh; background: var(--bg-grad); background-attachment: fixed; color: var(--text); padding-bottom: 36px; }
+
+    /* Splash / Flash Screen */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.92) 0%, #eef2ff 55%, #dbeafe 100%);
+      opacity: 1;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .splash-screen.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo-shell {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      border-radius: 44px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 44px rgba(49, 46, 129, 0.18);
+      animation: splashPop 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .splash-logo-shell::before {
+      content: "";
+      position: absolute;
+      inset: -18px;
+      background: var(--splash-img) center / cover no-repeat;
+      filter: blur(22px) saturate(1.25);
+      transform: scale(1.2);
+      z-index: 0;
+    }
+    .splash-logo-shell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, rgba(255,255,255,0) 42%, rgba(255,255,255,0.35) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .splash-logo-img {
+      position: relative;
+      z-index: 2;
+      width: 132px;
+      height: 132px;
+      object-fit: contain;
+      border-radius: 28px;
+      -webkit-mask-image: radial-gradient(circle, #000 68%, rgba(0,0,0,0.85) 84%, transparent 100%);
+      mask-image: radial-gradient(circle, #000 68%, rgba(0,0,0,0.85) 84%, transparent 100%);
+    }
+    .splash-caption {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.4px;
+      color: #312e81;
+      background: rgba(255,255,255,0.75);
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.9);
+    }
+    @keyframes splashPop {
+      0% { transform: scale(0.84); opacity: 0.2; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
     .app-wrap { max-width: 780px; margin: 0 auto; padding: 18px 16px; }
     .topbar { background: linear-gradient(135deg, #312e81 0%, #4f46e5 50%, #0891b2 100%); color: #fff; border-radius: 18px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; box-shadow: 0 10px 24px rgba(49, 46, 129, 0.25); }
     .topbar .muted { color: rgba(255, 255, 255, 0.85); font-size: 13px; }
@@ -23,7 +97,7 @@
     .avatar.clickable { cursor: pointer; }
     .avatar-edit-dot { position: absolute; bottom: -2px; right: -2px; width: 20px; height: 20px; border-radius: 999px; background: #fbbf24; color: #78350f; font-size: 10px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; pointer-events: none; }
     .fab-menu-btn { position: fixed; top: 18px; right: 18px; z-index: 60; width: 48px; height: 48px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.9); background: linear-gradient(135deg, #312e81 0%, #4f46e5 100%); color: #fff; font-size: 22px; font-weight: 800; cursor: pointer; box-shadow: 0 10px 24px rgba(49, 46, 129, 0.32); display: flex; align-items: center; justify-content: center; padding: 0; }
-    .fab-drawer { position: fixed; top: 74px; right: 18px; z-index: 65; width: 265px; background: #fff; border-radius: 18px; padding: 10px; border: 1.5px solid #e2e8f0; box-shadow: 0 18px 36px rgba(15, 23, 42, 0.22); display: none; flex-direction: column; gap: 6px; }
+    .fab-drawer { position: fixed; top: 74px; right: 18px; z-index: 65; width: 275px; background: #fff; border-radius: 18px; padding: 10px; border: 1.5px solid #e2e8f0; box-shadow: 0 18px 36px rgba(15, 23, 42, 0.22); display: none; flex-direction: column; gap: 6px; }
     .fab-drawer.open { display: flex; }
     .fab-item { width: 100%; justify-content: flex-start; text-align: left; text-decoration: none; background: #f8fafc; color: #1e293b; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 11px 13px; font-size: 14px; font-weight: 700; }
     .fab-item:hover { background: #eef2ff; border-color: #c7d2fe; color: #312e81; }
@@ -71,6 +145,16 @@
     .msg.err { background: #fff1f2; color: #be123c; border: 1.5px solid #fecdd3; }
     .msg.ok { background: #ecfdf5; color: #047857; border: 1.5px solid #a7f3d0; }
     .msg.info { background: #eff6ff; color: #1d4ed8; border: 1.5px solid #bfdbfe; }
+    .reg-note {
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #78350f;
+      font-size: 13px;
+      line-height: 1.55;
+    }
     .score-card { margin-top: 12px; padding: 14px; border-radius: 14px; background: #ecfdf5; border: 1.5px solid #6ee7b7; }
     .score-user-row { display: flex; align-items: center; gap: 12px; }
     .score-avatar { width: 48px; height: 48px; border-radius: 999px; object-fit: cover; background: #4f46e5; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
@@ -86,10 +170,19 @@
   </style>
 </head>
 <body>
+  <!-- Flash / Splash Screen 3 Detik -->
+  <div id="splashScreen" class="splash-screen" aria-hidden="true">
+    <div id="splashLogoShell" class="splash-logo-shell" style="--splash-img: url('https://drive.google.com/thumbnail?id=1pJ_Guib-vtTo0WVJVybDk65kP1VUIbCm&sz=w800');">
+      <img class="splash-logo-img" src="https://drive.google.com/thumbnail?id=1pJ_Guib-vtTo0WVJVybDk65kP1VUIbCm&sz=w800" alt="Logo SOCA TEAM MB" />
+    </div>
+    <div class="splash-caption">SOCA TEAM MB</div>
+  </div>
+
   <button id="fabMenuBtn" type="button" class="fab-menu-btn" onclick="toggleFabMenu()" aria-label="Menu">☰</button>
   <div id="fabDrawer" class="fab-drawer">
     <button id="fabHomeBtn" type="button" class="fab-item home-btn hidden" onclick="closeFabMenu(); goHome();">🏠 Home</button>
     <a class="fab-item" href="https://planc.chensora.co.id/ref/masbudi297" target="_blank" rel="noopener noreferrer" onclick="closeFabMenu()">📝 Pendaftaran Soca Gratis</a>
+    <a class="fab-item" href="https://planc.chensora.co.id/ref/" target="_blank" rel="noopener noreferrer" onclick="closeFabMenu()">🔍 Cek User Kepesertaan</a>
     <button type="button" class="fab-item" onclick="closeFabMenu(); openPengumumanView();">📢 Pengumuman Soca</button>
     <button type="button" class="fab-item" onclick="closeFabMenu(); openTentangView();">ℹ️ Tentang Soca</button>
     <button type="button" class="fab-item highlight" onclick="closeFabMenu(); openScoreView();">🏆 Cek Nilai</button>
@@ -124,6 +217,9 @@
       <button id="btnCheckStart" type="button" class="btn-primary" style="width:100%;padding:13px;" onclick="handleCheckStart(this)">Cek &amp; Gass Mulai 🚀</button>
       <div id="registerBox" class="card hidden" style="margin-top:16px;">
         <h3>Yuk Daftar Bentar Guys!</h3>
+        <div class="reg-note">
+          <strong>Catatan penting:</strong> Pakai username yang sama persis sama akun Soca kamu ya guys. Reward cuma buat username resmi yang terdaftar di Soca—kalau pakai username ngasal/acak, otomatis gugur ya! 😉
+        </div>
         <div class="field"><label for="regNama">Nama Lengkap / Panggilan</label><input id="regNama" type="text" /></div>
         <div class="field"><label for="regFoto">Foto Profil (otomatis dikompres)</label><input id="regFoto" type="file" accept="image/*" onchange="handlePhotoCompress(event)" /><img id="fotoPreview" class="hidden" style="width:76px;height:76px;border-radius:999px;object-fit:cover;margin-top:8px;" /></div>
         <button id="btnRegister" type="button" class="btn-primary" style="width:100%;" onclick="handleRegister(this)">Daftar &amp; Langsung Mulai</button>
@@ -156,6 +252,9 @@
 
       <div id="scoreRegisterBox" class="card hidden" style="margin-top:16px;">
         <h3>Daftar Peserta Dulu Guys!</h3>
+        <div class="reg-note">
+          <strong>Catatan penting:</strong> Pakai username yang sama persis sama akun Soca kamu ya guys. Reward cuma buat username resmi yang terdaftar di Soca—kalau pakai username ngasal/acak, otomatis gugur ya! 😉
+        </div>
         <div class="field"><label for="scoreRegUsername">Username</label><input id="scoreRegUsername" type="text" readonly /></div>
         <div class="field"><label for="scoreRegNama">Nama Lengkap / Panggilan</label><input id="scoreRegNama" type="text" placeholder="Ketik nama kamu..." /></div>
         <div class="field">
@@ -200,6 +299,15 @@
     const DEFAULT_LOGO_URL = 'https://drive.google.com/thumbnail?id=1pJ_Guib-vtTo0WVJVybDk65kP1VUIbCm&sz=w300';
     let lastScorePayload = null, cachedPengumuman = [], scoreCompressedPhotoBase64 = '';
     let state = { meta: null, participant: null, questions: [], currentIndex: 0, answers: Array(10).fill(''), durations: Array(10).fill(0), autoNextFlags: Array(10).fill(false), timerId: null, secondsLeft: 20, questionStartMs: 0, compressedPhotoBase64: '' };
+
+    function runSplashScreen() {
+      const splash = document.getElementById('splashScreen');
+      if (!splash) return;
+      setTimeout(() => {
+        splash.classList.add('fade-out');
+        setTimeout(() => splash.remove(), 500);
+      }, 3000);
+    }
 
     function gasApi(action, payload = {}) {
       return fetch(GAS_WEB_APP_URL, {
@@ -361,6 +469,7 @@
     }
 
     function init() {
+      runSplashScreen();
       setFabAndHome(true, false);
       gasApi('getInitialData').then(data => {
         state.meta = data;
