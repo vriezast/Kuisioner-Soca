@@ -138,7 +138,8 @@
           </div>
         </div>
 
-        <div class="q-editor" style="margin-bottom:12px;">
+        <div id="adminTabProgres" class="hidden">
+          <div class="q-editor" style="margin-bottom:12px;">
             <strong style="color:#312e81;">Cek Cepat Username Kepesertaan</strong>
             <div class="row" style="margin-top:8px;">
               <input id="adminCheckRefUser" type="text" placeholder="Ketik username peserta..." style="flex:1;min-width:200px;" />
@@ -251,17 +252,21 @@
     function cekRefUsername() {
       const raw = (document.getElementById('adminCheckRefUser').value || '').trim();
       const resEl = document.getElementById('adminCheckRefResult');
+      const wrap = document.getElementById('adminRefFrameWrap');
+      const frame = document.getElementById('adminRefFrame');
       if (!raw) {
         resEl.textContent = 'Masukkan username dulu ya.';
         return;
       }
-      const clean = encodeURIComponent(raw);
-      const url = `https://planc.chensora.co.id/ref/${clean}`;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(raw).catch(() => {});
-      }
-      window.open(url, '_blank', 'noopener,noreferrer');
-      resEl.innerHTML = `Membuka <b>${escapeAttr(raw)}</b> di tab baru (username sudah disalin). Jika halaman tujuan tidak memuat otomatis, cek di <a href="https://planc.chensora.co.id/ref/" target="_blank" rel="noopener noreferrer">halaman utama ref</a>.`;
+      const url = `https://planc.chensora.co.id/ref/${encodeURIComponent(raw)}`;
+      frame.src = url;
+      wrap.classList.remove('hidden');
+      resEl.innerHTML = `Menampilkan <b>${escapeAttr(raw)}</b>. Kalau kotaknya kosong/ditolak oleh situs ChenSora, berarti mereka memblokir tampilan dalam frame dan harus dibuka lewat <a href="${url}" target="_blank" rel="noopener noreferrer">tab baru</a>.`;
+    }
+
+    function tutupPreviewRef() {
+      document.getElementById('adminRefFrameWrap').classList.add('hidden');
+      document.getElementById('adminRefFrame').src = 'about:blank';
     }
   </script>
 </body>
