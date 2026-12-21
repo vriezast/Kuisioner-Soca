@@ -88,6 +88,39 @@
       100% { transform: scale(1); opacity: 1; }
     }
 
+    /* Popup Pengumuman Penting */
+    .popup-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .popup-modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.35);
+      border: 2px solid #fde68a;
+    }
+    .popup-img {
+      width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      margin: 12px 0;
+    }
+
     .app-wrap { max-width: 780px; margin: 0 auto; padding: 18px 16px; }
     .topbar { background: linear-gradient(135deg, #312e81 0%, #4f46e5 50%, #0891b2 100%); color: #fff; border-radius: 18px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; box-shadow: 0 10px 24px rgba(49, 46, 129, 0.25); }
     .topbar .muted { color: rgba(255, 255, 255, 0.85); font-size: 13px; }
@@ -176,6 +209,17 @@
       <img class="splash-logo-img" src="https://drive.google.com/thumbnail?id=1pJ_Guib-vtTo0WVJVybDk65kP1VUIbCm&sz=w800" alt="Logo SOCA TEAM MB" />
     </div>
     <div class="splash-caption">SOCA TEAM MB</div>
+  </div>
+
+  <!-- Popup Pengumuman Penting (Setelah Splash Screen) -->
+  <div id="popupPengumumanOverlay" class="popup-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="popupJudul">
+    <div class="popup-modal">
+      <div style="font-size:12px;font-weight:800;color:#b45309;background:#fef3c7;display:inline-block;padding:4px 10px;border-radius:999px;">📌 PENGUMUMAN PENTING</div>
+      <h3 id="popupJudul" style="margin-top:10px;color:#312e81;font-size:20px;"></h3>
+      <img id="popupImg" class="popup-img hidden" alt="Gambar Pengumuman Penting" />
+      <div id="popupDesc" style="font-size:14px;white-space:pre-line;line-height:1.6;color:#334155;"></div>
+      <button id="btnLanjutDariPopup" type="button" class="btn-primary" style="width:100%;margin-top:16px;" onclick="dismissImportantPopup()">Lanjut ke Halaman Awal →</button>
+    </div>
   </div>
 
   <button id="fabMenuBtn" type="button" class="fab-menu-btn" onclick="toggleFabMenu()" aria-label="Menu">☰</button>
@@ -297,15 +341,57 @@
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyCuhzcu4mTO5Agv-D0JXGeWMKuqaPzMES_kVGfFCPZQus-Rh3eX91vOspp_suLWZbe/exec';
     const DEFAULT_LOGO_URL = 'https://drive.google.com/thumbnail?id=1pJ_Guib-vtTo0WVJVybDk65kP1VUIbCm&sz=w300';
     let lastScorePayload = null, cachedPengumuman = [], scoreCompressedPhotoBase64 = '';
+    let splashFinished = false, popupShownOnce = false;
     let state = { meta: null, participant: null, questions: [], currentIndex: 0, answers: Array(10).fill(''), durations: Array(10).fill(0), autoNextFlags: Array(10).fill(false), timerId: null, secondsLeft: 20, questionStartMs: 0, compressedPhotoBase64: '' };
 
     function runSplashScreen() {
       const splash = document.getElementById('splashScreen');
-      if (!splash) return;
+      if (!splash) {
+        splashFinished = true;
+        tryShowImportantPopup();
+        return;
+      }
       setTimeout(() => {
         splash.classList.add('fade-out');
-        setTimeout(() => splash.remove(), 500);
+        setTimeout(() => {
+          splash.remove();
+          splashFinished = true;
+          tryShowImportantPopup();
+        }, 500);
       }, 3000);
+    }
+
+    function tryShowImportantPopup() {
+      if (!splashFinished || popupShownOnce || !state.meta || !state.meta.popup) return;
+      const popup = state.meta.popup;
+      if (!popup.active) return;
+      const hasContent = !!(popup.judul || popup.deskripsi || popup.fotoUrl);
+      if (!hasContent) return;
+
+      const overlay = document.getElementById('popupPengumumanOverlay');
+      if (!overlay) return;
+
+      document.getElementById('popupJudul').textContent = popup.judul || 'Info Penting';
+      const descEl = document.getElementById('popupDesc');
+      descEl.textContent = popup.deskripsi || '';
+      descEl.classList.toggle('hidden', !popup.deskripsi);
+
+      const imgEl = document.getElementById('popupImg');
+      if (popup.fotoUrl) {
+        imgEl.src = popup.fotoUrl;
+        imgEl.classList.remove('hidden');
+      } else {
+        imgEl.classList.add('hidden');
+      }
+
+      document.getElementById('btnLanjutDariPopup').textContent = popup.buttonText || 'Lanjut ke Halaman Awal →';
+      overlay.classList.remove('hidden');
+      popupShownOnce = true;
+    }
+
+    function dismissImportantPopup() {
+      const overlay = document.getElementById('popupPengumumanOverlay');
+      if (overlay) overlay.classList.add('hidden');
     }
 
     function gasApi(action, payload = {}) {
@@ -476,6 +562,7 @@
         document.getElementById('metaDeadline').textContent = data.deadlineRaw || '-';
         document.getElementById('metaStatus').textContent = data.isExpired ? 'Sudah Berakhir' : 'Aktif Nih!';
         populateScoreKodeDropdown(data.kodeList);
+        tryShowImportantPopup();
       });
     }
     function handleCheckStart(btnEl) {
