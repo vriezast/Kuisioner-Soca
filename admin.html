@@ -3,32 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kuisioner SOCA TEAM MB</title>
+  <title>Admin Kuisioner SOCA TEAM MB</title>
   <style>
-    :root {
-      --bg-grad: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 35%, #ecfeff 70%, #f0fdf4 100%);
-      --card: rgba(255, 255, 255, 0.96);
-      --primary-grad: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #06b6d4 100%);
-      --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
-      --shadow: 0 12px 32px rgba(79, 70, 229, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
-    }
+    :root { --bg-grad: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 35%, #ecfeff 70%, #f0fdf4 100%); --card: rgba(255, 255, 255, 0.96); --primary-grad: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #06b6d4 100%); --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --shadow: 0 12px 32px rgba(79, 70, 229, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04); }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
     body { margin: 0; min-height: 100vh; background: var(--bg-grad); background-attachment: fixed; color: var(--text); padding-bottom: 36px; }
     .app-wrap { max-width: 780px; margin: 0 auto; padding: 18px 16px; }
     .topbar { background: linear-gradient(135deg, #312e81 0%, #4f46e5 50%, #0891b2 100%); color: #fff; border-radius: 18px; padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; box-shadow: 0 10px 24px rgba(49, 46, 129, 0.25); }
     .topbar .muted { color: rgba(255, 255, 255, 0.85); font-size: 13px; }
-    .user-badge { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .avatar-wrap { position: relative; flex-shrink: 0; }
+    .user-badge { display: flex; align-items: center; gap: 12px; }
     .avatar { width: 50px; height: 50px; border-radius: 999px; object-fit: cover; background: #fff; color: #312e81; display: flex; align-items: center; justify-content: center; font-weight: 800; border: 3px solid rgba(255,255,255,0.9); overflow: hidden; }
-    .avatar.clickable { cursor: pointer; }
-    .avatar-edit-dot { position: absolute; bottom: -2px; right: -2px; width: 20px; height: 20px; border-radius: 999px; background: #fbbf24; color: #78350f; font-size: 10px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; pointer-events: none; }
     .fab-menu-btn { position: fixed; top: 18px; right: 18px; z-index: 60; width: 48px; height: 48px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.9); background: linear-gradient(135deg, #312e81 0%, #4f46e5 100%); color: #fff; font-size: 22px; font-weight: 800; cursor: pointer; box-shadow: 0 10px 24px rgba(49, 46, 129, 0.32); display: flex; align-items: center; justify-content: center; padding: 0; }
-    .fab-drawer { position: fixed; top: 74px; right: 18px; z-index: 65; width: 265px; background: #fff; border-radius: 18px; padding: 10px; border: 1.5px solid #e2e8f0; box-shadow: 0 18px 36px rgba(15, 23, 42, 0.22); display: none; flex-direction: column; gap: 6px; }
+    .fab-drawer { position: fixed; top: 74px; right: 18px; z-index: 65; width: 270px; background: #fff; border-radius: 18px; padding: 10px; border: 1.5px solid #e2e8f0; box-shadow: 0 18px 36px rgba(15, 23, 42, 0.22); display: none; flex-direction: column; gap: 6px; }
     .fab-drawer.open { display: flex; }
-    .fab-item { width: 100%; justify-content: flex-start; text-align: left; text-decoration: none; background: #f8fafc; color: #1e293b; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 11px 13px; font-size: 14px; font-weight: 700; }
-    .fab-item:hover { background: #eef2ff; border-color: #c7d2fe; color: #312e81; }
-    .fab-item.home-btn { background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%); border-color: #6366f1; color: #312e81; }
-    .fab-item.highlight { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-color: #fbbf24; color: #78350f; }
+    .fab-item { width: 100%; justify-content: flex-start; text-align: left; background: #f8fafc; color: #1e293b; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 11px 13px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .fab-item.active-tab { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); border-color: #4f46e5; color: #fff; }
     .card { background: var(--card); border: 1px solid rgba(255,255,255,0.9); border-radius: 20px; padding: 24px; box-shadow: var(--shadow); margin-bottom: 16px; }
     h2, h3 { margin: 0 0 8px; }
     h2 { font-size: 24px; background: linear-gradient(90deg, #312e81, #7c3aed, #0891b2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; }
@@ -36,314 +25,241 @@
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .field { margin-bottom: 14px; }
     label { display: block; font-weight: 700; font-size: 13px; margin-bottom: 6px; color: #334155; }
-    input, select { width: 100%; padding: 12px 14px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 15px; background: #fff; }
+    input, select, textarea { width: 100%; padding: 12px 14px; border: 2px solid #e2e8f0; border-radius: 12px; font-size: 15px; background: #fff; }
     button { border: 0; border-radius: 12px; padding: 12px 18px; font-weight: 700; cursor: pointer; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     .spinner { width: 15px; height: 15px; border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .btn-primary { background: var(--primary-grad); color: #fff; }
     .btn-secondary { background: #e2e8f0; color: #1e293b; }
-    .btn-trophy { background: linear-gradient(135deg, #fde68a 0%, #fbbf24 100%); color: #78350f; border: 2px solid #fff; padding: 9px 14px; }
-    .btn-claim { margin-top: 10px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; width: 100%; }
-    .reward-box { margin-top: 12px; padding: 14px; border-radius: 14px; background: linear-gradient(135deg, #eef2ff 0%, #ecfeff 100%); border: 1.5px solid #93c5fd; }
-    .reward-link-btn { display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; padding: 12px 14px; border-radius: 12px; font-weight: 800; font-size: 14px; margin-top: 10px; }
-    .reward-link-1 { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: #fff; }
-    .reward-link-btn.is-disabled { background: #cbd5e1; color: #64748b; pointer-events: none; opacity: 0.72; }
-    .info-title-btn { width: 100%; text-align: left; justify-content: space-between; background: #f8fafc; color: #1e293b; border: 1.5px solid #e2e8f0; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; font-size: 15px; font-weight: 700; }
-    .info-title-btn:hover { background: #eef2ff; border-color: #c7d2fe; }
-    .info-img { width: 100%; max-height: 460px; object-fit: contain; border-radius: 14px; background: #f1f5f9; border: 1.5px solid #e2e8f0; margin-bottom: 14px; }
-    .info-desc { white-space: pre-wrap; line-height: 1.65; color: #334155; font-size: 15px; }
-    .acc-item { border: 1.5px solid #e2e8f0; border-radius: 14px; margin-bottom: 10px; overflow: hidden; background: #fff; }
-    .acc-head { width: 100%; justify-content: space-between; text-align: left; background: #f8fafc; color: #1e293b; padding: 14px 16px; border-radius: 0; font-size: 15px; font-weight: 700; }
-    .acc-body { padding: 14px 16px; border-top: 1px solid #e2e8f0; white-space: pre-wrap; line-height: 1.65; color: #334155; font-size: 14px; display: none; }
-    .acc-item.open .acc-body { display: block; }
-    .option-btn { width: 100%; text-align: left; justify-content: flex-start; background: #f8fafc; border: 2px solid #e2e8f0; color: #1e293b; padding: 14px 16px; border-radius: 14px; margin-bottom: 11px; font-size: 15px; font-weight: 600; }
-    .option-btn.selected { background: linear-gradient(135deg, #10b981 0%, #0d9488 100%); border-color: #059669; color: #fff; }
-    .opt-letter { width: 28px; height: 28px; border-radius: 8px; background: #e0e7ff; color: #4338ca; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0; }
-    .option-btn.selected .opt-letter { background: rgba(255,255,255,0.25); color: #fff; }
-    .progress-track { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
-    .progress-fill { height: 100%; width: 10%; background: linear-gradient(90deg, #4f46e5, #8b5cf6, #06b6d4); border-radius: 999px; transition: width .3s ease; }
-    .timer-pill { background: #fef3c7; color: #92400e; font-weight: 800; padding: 7px 14px; border-radius: 999px; font-size: 14px; }
-    .timer-pill.urgent { background: #ffe4e6; color: #be123c; }
+    .btn-danger { background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%); color: #fff; }
     .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 16px 0; }
     .meta-box { border-radius: 14px; padding: 14px; background: #f8fafc; border: 1.5px solid #e2e8f0; }
     .msg { padding: 13px 15px; border-radius: 12px; margin-top: 12px; font-size: 14px; font-weight: 500; }
     .msg.err { background: #fff1f2; color: #be123c; border: 1.5px solid #fecdd3; }
     .msg.ok { background: #ecfdf5; color: #047857; border: 1.5px solid #a7f3d0; }
     .msg.info { background: #eff6ff; color: #1d4ed8; border: 1.5px solid #bfdbfe; }
-    .score-card { margin-top: 12px; padding: 14px; border-radius: 14px; background: #ecfdf5; border: 1.5px solid #6ee7b7; }
-    .score-user-row { display: flex; align-items: center; gap: 12px; }
-    .score-avatar { width: 48px; height: 48px; border-radius: 999px; object-fit: cover; background: #4f46e5; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
-    .rank-badge { display: inline-block; background: #4f46e5; color: #fff; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
-    .top5-title { margin: 14px 0 8px; font-size: 14px; font-weight: 800; color: #312e81; }
-    .lb-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; margin-bottom: 8px; font-size: 13px; }
-    .lb-item.is-me { background: #eef2ff; border-color: #6366f1; }
-    .lb-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
-    .lb-pos { width: 24px; font-weight: 800; color: #4338ca; text-align: center; }
-    .lb-avatar { width: 34px; height: 34px; border-radius: 999px; object-fit: cover; background: #c7d2fe; color: #312e81; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
-    .lb-right { text-align: right; flex-shrink: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: #4f46e5; color: #fff; padding: 10px 8px; text-align: left; }
+    td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; }
+    .q-editor { border: 1.5px solid #c7d2fe; border-radius: 14px; padding: 14px; margin-bottom: 12px; background: #f8fafc; }
+    .pill-status { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .pill-pub { background: #dcfce7; color: #166534; }
+    .pill-draft { background: #fef3c7; color: #92400e; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <button id="fabMenuBtn" type="button" class="fab-menu-btn" onclick="toggleFabMenu()" aria-label="Menu">☰</button>
-  <div id="fabDrawer" class="fab-drawer">
-    <button id="fabHomeBtn" type="button" class="fab-item home-btn hidden" onclick="closeFabMenu(); goHome();">🏠 Home</button>
-    <a class="fab-item" href="https://planc.chensora.co.id/ref/masbudi297" target="_blank" rel="noopener noreferrer" onclick="closeFabMenu()">📝 Pendaftaran Soca Gratis</a>
-    <button type="button" class="fab-item" onclick="closeFabMenu(); openPengumumanView();">📢 Pengumuman Soca</button>
-    <button type="button" class="fab-item" onclick="closeFabMenu(); openTentangView();">ℹ️ Tentang Soca</button>
-    <button type="button" class="fab-item highlight" onclick="closeFabMenu(); openScoreView();">🏆 Cek Nilai</button>
+  <button id="adminFabBtn" type="button" class="fab-menu-btn hidden" onclick="toggleAdminFab()" aria-label="Menu Admin">☰</button>
+  <div id="adminFabDrawer" class="fab-drawer">
+    <button type="button" class="fab-item active-tab" data-admin-tab="soal" onclick="switchAdminTab('soal')">📝 Editor 10 Soal</button>
+    <button type="button" class="fab-item" data-admin-tab="reward" onclick="switchAdminTab('reward')">🎁 Reward &amp; Periode</button>
+    <button type="button" class="fab-item" data-admin-tab="pengumuman" onclick="switchAdminTab('pengumuman')">📢 Pengumuman Soca</button>
+    <button type="button" class="fab-item" data-admin-tab="tentang" onclick="switchAdminTab('tentang')">ℹ️ Tentang Soca</button>
+    <button type="button" class="fab-item" data-admin-tab="progres" onclick="switchAdminTab('progres')">📊 Progres Peserta</button>
+    <a class="fab-item" href="https://planc.chensora.co.id/ref/" target="_blank" rel="noopener noreferrer" onclick="closeAdminFab()" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">🔍 Cek User Kepesertaan</a>
   </div>
 
-  <input id="quickPhotoInput" type="file" accept="image/*" class="hidden" onchange="handleQuickPhotoChange(event)" />
   <div class="app-wrap">
     <div class="topbar">
       <div class="user-badge">
-        <div class="avatar-wrap">
-          <div id="avatarBox" class="avatar" onclick="triggerQuickPhotoChange()" title="Klik buat ganti foto profil">
-            <img src="https://drive.google.com/thumbnail?id=1pJ_Guib-vtTo0WVJVybDk65kP1VUIbCm&sz=w300" alt="SOCA TEAM MB" style="width:100%;height:100%;object-fit:cover;">
-          </div>
-          <div id="avatarEditDot" class="avatar-edit-dot hidden">📷</div>
-        </div>
-        <div>
-          <div id="topName" style="font-weight:800;font-size:16px;">SOCA TEAM MB</div>
-          <div id="topSub" class="muted">Kuisioner Seru Bareng Guys!</div>
-        </div>
+        <div class="avatar"><img src="https://drive.google.com/thumbnail?id=1pJ_Guib-vtTo0WVJVybDk65kP1VUIbCm&sz=w300" alt="Logo" style="width:100%;height:100%;object-fit:cover;"></div>
+        <div><div style="font-weight:800;font-size:16px;">Panel Admin SOCA TEAM MB</div><div id="adminActiveSub" class="muted">Bank Soal, Reward, Pengumuman &amp; Tentang Soca</div></div>
       </div>
     </div>
 
-    <section id="viewStart" class="card">
-      <h2>Halo Guys, Siap ???</h2>
-      <p class="muted" style="font-size:15px;">Baca doa dulu ya guys biar lancar &amp; makin hoki! 🙏</p>
-      <div class="meta-grid">
-        <div class="meta-box"><div class="muted">Kode Soal Aktif</div><div id="metaKode" style="font-weight:800;font-size:18px;color:#312e81;">Memuat...</div></div>
-        <div class="meta-box"><div class="muted">Batas Hari &amp; Tanggal</div><div id="metaDeadline" style="font-weight:800;font-size:14px;color:#0e7490;">Memuat...</div></div>
-        <div class="meta-box"><div class="muted">Status Periode</div><div id="metaStatus" style="font-weight:800;font-size:16px;color:#047857;">Memuat...</div></div>
+    <section id="viewAdmin" class="card">
+      <h2>Lembar Admin</h2>
+      <div id="adminLoginBox" style="margin-top:14px;">
+        <div class="field"><label for="adminPass">Password Admin</label><input id="adminPass" type="password" placeholder="Masukkan password admin" /></div>
+        <button id="btnAdminLogin" type="button" class="btn-primary" onclick="loadAdminDashboard(this, '')">Masuk Admin</button>
+        <div id="adminLoginMsg"></div>
       </div>
-      <div class="field"><label for="inputUsername">Username Kamu</label><input id="inputUsername" type="text" placeholder="Ketik username kamu di sini..." /></div>
-      <button id="btnCheckStart" type="button" class="btn-primary" style="width:100%;padding:13px;" onclick="handleCheckStart(this)">Cek &amp; Gass Mulai 🚀</button>
-      <div id="registerBox" class="card hidden" style="margin-top:16px;">
-        <h3>Yuk Daftar Bentar Guys!</h3>
-        <div class="field"><label for="regNama">Nama Lengkap / Panggilan</label><input id="regNama" type="text" /></div>
-        <div class="field"><label for="regFoto">Foto Profil (otomatis dikompres)</label><input id="regFoto" type="file" accept="image/*" onchange="handlePhotoCompress(event)" /><img id="fotoPreview" class="hidden" style="width:76px;height:76px;border-radius:999px;object-fit:cover;margin-top:8px;" /></div>
-        <button id="btnRegister" type="button" class="btn-primary" style="width:100%;" onclick="handleRegister(this)">Daftar &amp; Langsung Mulai</button>
+
+      <div id="adminPanel" class="hidden" style="margin-top:16px;">
+        <div class="meta-grid">
+          <div class="meta-box"><div class="muted">Total Peserta</div><div id="statTotal" style="font-size:24px;font-weight:800;color:#312e81;">0</div></div>
+          <div class="meta-box"><div class="muted">Sudah Mengerjakan</div><div id="statDone" style="font-size:24px;font-weight:800;color:#0e7490;">0</div></div>
+          <div class="meta-box"><div class="muted">Belum Mengerjakan</div><div id="statPending" style="font-size:24px;font-weight:800;color:#047857;">0</div></div>
+        </div>
+        <div id="adminMsg"></div>
+
+        <div id="adminTabSoal">
+          <div class="q-editor">
+            <div class="row" style="justify-content:space-between;margin-bottom:8px;"><strong style="color:#312e81;">Riwayat &amp; Kode Soal (B2)</strong><span id="adminPublishBadge" class="pill-status pill-draft">DRAFT</span></div>
+            <div class="row" style="margin-bottom:10px;">
+              <div style="flex:1;min-width:200px;"><label for="adminHistorySelect">Pilih Riwayat Kode Soal</label><select id="adminHistorySelect" onchange="onSelectHistoryCode(this.value)"></select></div>
+              <div style="align-self:flex-end;"><button type="button" class="btn-secondary" onclick="createNewQuizCode()">+ Kode Baru</button></div>
+            </div>
+            <div class="row">
+              <div style="flex:1;min-width:200px;"><label for="adminKodeSoal">Kode Soal Aktif (Cell B2)</label><input id="adminKodeSoal" type="text" /></div>
+              <div style="flex:1;min-width:200px;"><label for="adminDeadline">Batas Hari &amp; Tanggal (B1)</label><input id="adminDeadline" type="date" /></div>
+            </div>
+            <div id="adminLastCodeHint" class="muted" style="font-size:12px;margin-top:6px;"></div>
+          </div>
+          <h3>Editor 10 Soal (Sesuai Kode Soal B2)</h3>
+          <div id="adminQuestionsContainer"></div>
+          <div class="row"><button id="btnPublishQuiz" type="button" class="btn-primary" onclick="saveAdminQuiz(this)">Terbitkan Soal</button><button id="btnResetForm" type="button" class="btn-danger" onclick="resetFormOnly()">Reset 10 Soal (Form)</button></div>
+        </div>
+
+        <div id="adminTabReward" class="hidden">
+          <div class="q-editor" style="background:#ecfdf5;border-color:#6ee7b7;">
+            <strong style="color:#047857;font-size:15px;">🎁 Pengaturan Reward &amp; Periode Kuis</strong>
+            <label class="row" style="margin-top:10px;cursor:pointer;"><input id="adminRewardActive" type="checkbox" style="width:auto;" /><span>Aktifkan Menu Reward</span></label>
+            <div class="row" style="margin-top:8px;">
+              <div style="flex:1;min-width:180px;"><label for="adminRewardPeriodName">Nama Periode</label><input id="adminRewardPeriodName" type="text" /></div>
+              <div style="flex:1;min-width:150px;"><label for="adminRewardStart">Tanggal Mulai Aktif</label><input id="adminRewardStart" type="date" /></div>
+              <div style="flex:1;min-width:150px;"><label for="adminRewardEnd">Tanggal Selesai Aktif</label><input id="adminRewardEnd" type="date" /></div>
+            </div>
+            <div class="field" style="margin-top:10px;"><label>Kode Soal Akumulatif</label><div id="adminRewardCodeCheckboxes" class="row" style="gap:8px;"></div></div>
+            <div class="field"><label for="adminClaimRewardUrl">Link Tombol Klaim Reward (Top 5)</label><input id="adminClaimRewardUrl" type="url" /></div>
+            <label class="row" style="margin-bottom:10px;cursor:pointer;"><input id="adminMarkRewardIssued" type="checkbox" style="width:auto;" /><span>Tandai kode terpilih sebagai <b>Reward Sudah Dikeluarkan</b></span></label>
+            <button id="btnSaveReward" type="button" class="btn-primary" onclick="saveAdminReward(this)">Simpan Pengaturan Reward</button>
+          </div>
+        </div>
+
+        <div id="adminTabPengumuman" class="hidden">
+          <div class="q-editor" style="background:#eff6ff;border-color:#93c5fd;">
+            <strong style="color:#1e40af;font-size:15px;">📢 Tambah Pengumuman Soca</strong>
+            <div class="field" style="margin-top:8px;"><label for="adminPengJudul">Judul Pengumuman</label><input id="adminPengJudul" type="text" /></div>
+            <div class="field"><label for="adminPengDesc">Deskripsi</label><textarea id="adminPengDesc" rows="3"></textarea></div>
+            <div class="field"><label for="adminPengFotoFile">Upload Foto (masuk ke folder Foto Profil)</label><input id="adminPengFotoFile" type="file" accept="image/*" onchange="handlePengumumanFoto(event)" /></div>
+            <div class="field"><label for="adminPengFotoUrl">Atau Paste URL Foto (opsional)</label><input id="adminPengFotoUrl" type="url" /></div>
+            <button id="btnAddPeng" type="button" class="btn-primary" onclick="submitPengumuman(this)">+ Tambah Pengumuman</button>
+          </div>
+        </div>
+
+        <div id="adminTabTentang" class="hidden">
+          <div class="q-editor" style="background:#f5f3ff;border-color:#c4b5fd;">
+            <strong style="color:#5b21b6;font-size:15px;">ℹ️ Tambah Tentang Soca</strong>
+            <div class="field" style="margin-top:8px;"><label for="adminTentangJudul">Judul</label><input id="adminTentangJudul" type="text" /></div>
+            <div class="field"><label for="adminTentangDesc">Deskripsi</label><textarea id="adminTentangDesc" rows="3"></textarea></div>
+            <button id="btnAddTentang" type="button" class="btn-primary" onclick="submitTentang(this)">+ Tambah Tentang Soca</button>
+          </div>
+        </div>
+
+        <div id="adminTabProgres" class="hidden">
+          <div class="q-editor" style="margin-bottom:12px;">
+            <strong style="color:#312e81;">Cek Cepat Username Kepesertaan</strong>
+            <div class="row" style="margin-top:8px;">
+              <input id="adminCheckRefUser" type="text" placeholder="Ketik username peserta..." style="flex:1;min-width:200px;" />
+              <button type="button" class="btn-primary" onclick="cekRefUsername()">Cek</button>
+            </div>
+            <div id="adminCheckRefResult" class="muted" style="font-size:12px;margin-top:6px;"></div>
+          </div>
+
+          <h3>Progres Peserta</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Nama</th>
+                  <th>Username</th>
+                  <th>Kode</th>
+                  <th>Benar</th>
+                  <th>Status Timer</th>
+                </tr>
+              </thead>
+              <tbody id="adminSubmissionsBody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
-      <div id="startMsg"></div>
-    </section>
-
-    <section id="viewPengumuman" class="card hidden">
-      <h2>📢 Pengumuman Soca</h2>
-      <div id="pengListBox" style="margin-top:14px;"></div>
-      <div id="pengDetailBox" class="hidden" style="margin-top:14px;">
-        <button type="button" class="btn-secondary" style="margin-bottom:12px;" onclick="backToPengList()">← Daftar Pengumuman</button>
-        <h3 id="pengDetailTitle" style="color:#312e81;margin-bottom:12px;"></h3>
-        <img id="pengDetailImg" class="info-img hidden" alt="Foto Pengumuman" />
-        <div id="pengDetailDesc" class="info-desc"></div>
-      </div>
-    </section>
-
-    <section id="viewTentang" class="card hidden">
-      <h2>ℹ️ Tentang Soca</h2>
-      <div id="tentangListBox" style="margin-top:14px;"></div>
-    </section>
-
-    <section id="viewScore" class="card hidden">
-      <h2>🏆 Cek Nilai Kamu</h2>
-      <div class="field" style="margin-top:12px;"><label for="checkUsername">Username</label><input id="checkUsername" type="text" /></div>
-      <div class="field"><label for="checkKode">Kode Soal (Riwayat Jawaban)</label><select id="checkKode"></select></div>
-      <button id="btnCheckScore" type="button" class="btn-primary" style="width:100%;" onclick="handleCheckScore(this)">Cek Nilai Sekarang</button>
-      <div id="scoreResult"></div>
-    </section>
-
-    <section id="viewWelcome" class="card hidden">
-      <h2>Santai Aja, <span id="welcomeName">Guys</span>!</h2>
-      <p class="muted">Tiap soal waktunya 20 detik terus otomatis lanjut ke soal berikutnya ya guys.</p>
-      <div class="row" style="justify-content:flex-end;"><button type="button" class="btn-primary" onclick="beginQuestionsFromWelcome()">Gass Kerjain Soal →</button></div>
-    </section>
-
-    <section id="viewAlreadyDone" class="card hidden">
-      <h2>Eh, Kamu Udah Ngerjain!</h2>
-      <div id="alreadyDoneText" class="msg info"></div>
-      <div class="row" style="margin-top:12px;"><button type="button" class="btn-trophy" onclick="openScoreView()">🏆 Cek Nilai</button><button type="button" class="btn-secondary" onclick="goHome()">🏠 Home</button></div>
-    </section>
-
-    <section id="viewQuiz" class="card hidden">
-      <div class="row" style="justify-content:space-between;margin-bottom:10px;"><div id="qProgress" style="font-weight:800;color:#4338ca;">Soal 1 / 10</div><div id="timerPill" class="timer-pill">⏱ 20s</div></div>
-      <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
-      <h3 id="qText" style="font-size:19px;line-height:1.5;margin-bottom:16px;"></h3>
-      <div id="qOptions"></div>
-      <div class="row" style="justify-content:flex-end;margin-top:14px;"><button type="button" class="btn-primary" onclick="nextQuestion(false)">Lanjut →</button></div>
-    </section>
-
-    <section id="viewDone" class="card hidden">
-      <h2>Berhasil Selesai Guys! 🎉</h2>
-      <div class="msg ok"><div style="font-weight:800;">MAKASIH BANGET UDAH NGERJAIN...</div><div id="doneSubMessage" class="muted"></div></div>
-      <div class="row" style="margin-top:12px;"><button type="button" class="btn-trophy" onclick="openScoreView()">🏆 Cek Nilai</button><button type="button" class="btn-secondary" onclick="goHome()">🏠 Home</button></div>
     </section>
   </div>
 
   <script>
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyCuhzcu4mTO5Agv-D0JXGeWMKuqaPzMES_kVGfFCPZQus-Rh3eX91vOspp_suLWZbe/exec';
-    const DEFAULT_LOGO_URL = 'https://drive.google.com/thumbnail?id=1pJ_Guib-vtTo0WVJVybDk65kP1VUIbCm&sz=w300';
-    let lastScorePayload = null, cachedPengumuman = [];
-    let state = { meta: null, participant: null, questions: [], currentIndex: 0, answers: Array(10).fill(''), durations: Array(10).fill(0), autoNextFlags: Array(10).fill(false), timerId: null, secondsLeft: 20, questionStartMs: 0, compressedPhotoBase64: '' };
+    let adminPassword = '', currentAdminTab = 'soal';
+    let adminState = { suggestedNextCode: 'KODE-1', lastCode: '', isPublished: false, pengPhotoBase64: '' };
 
     function gasApi(action, payload = {}) {
-      return fetch(GAS_WEB_APP_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, payload })
-      }).then(r => r.json());
+      return fetch(GAS_WEB_APP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, payload }) }).then(r => r.json());
     }
-
-    function toggleFabMenu() { document.getElementById('fabDrawer').classList.toggle('open'); }
-    function closeFabMenu() { document.getElementById('fabDrawer').classList.remove('open'); }
-    function setFabAndHome(isHome, isQuizMode = false) {
-      const fabBtn = document.getElementById('fabMenuBtn'), fabHome = document.getElementById('fabHomeBtn');
-      if (isQuizMode) { fabBtn.classList.add('hidden'); closeFabMenu(); return; }
-      fabBtn.classList.remove('hidden'); fabHome.classList.toggle('hidden', !!isHome);
+    function toggleAdminFab() { document.getElementById('adminFabDrawer').classList.toggle('open'); }
+    function closeAdminFab() { document.getElementById('adminFabDrawer').classList.remove('open'); }
+    function switchAdminTab(tab) {
+      currentAdminTab = tab; closeAdminFab();
+      const map = { soal: ['adminTabSoal', 'Editor 10 Soal'], reward: ['adminTabReward', 'Pengaturan Reward & Periode'], pengumuman: ['adminTabPengumuman', 'Tambah Pengumuman Soca'], tentang: ['adminTabTentang', 'Tambah Tentang Soca'], progres: ['adminTabProgres', 'Progres Peserta'] };
+      Object.keys(map).forEach(k => document.getElementById(map[k][0]).classList.toggle('hidden', k !== tab));
+      document.querySelectorAll('#adminFabDrawer .fab-item').forEach(btn => btn.classList.toggle('active-tab', btn.dataset.adminTab === tab));
+      document.getElementById('adminActiveSub').textContent = 'Menu: ' + (map[tab] ? map[tab][1] : '');
     }
-    function setBtnLoading(btn, isLoading, loadingText) {
-      if (!btn) return;
-      if (isLoading) { if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spinner"></span> ${loadingText || 'Memproses...'}`; }
-      else { btn.disabled = false; if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml; }
-    }
-    function hideAllViews() { ['viewStart', 'viewPengumuman', 'viewTentang', 'viewScore', 'viewWelcome', 'viewAlreadyDone', 'viewQuiz', 'viewDone'].forEach(id => document.getElementById(id).classList.add('hidden')); }
-    function goHome() { clearInterval(state.timerId); state.questions = []; state.participant = null; setHeaderUser('SOCA TEAM MB', '', true); hideAllViews(); document.getElementById('viewStart').classList.remove('hidden'); setFabAndHome(true, false); }
-    function setHeaderUser(nama, fotoUrl, isDefault = false) {
-      document.getElementById('topName').textContent = nama || 'SOCA TEAM MB';
-      const box = document.getElementById('avatarBox'), dot = document.getElementById('avatarEditDot');
-      if (isDefault) { box.innerHTML = `<img src="${DEFAULT_LOGO_URL}" alt="SOCA TEAM MB" style="width:100%;height:100%;object-fit:cover;">`; box.classList.remove('clickable'); dot.classList.add('hidden'); }
-      else { box.innerHTML = fotoUrl ? `<img src="${fotoUrl}" alt="Foto Profil" style="width:100%;height:100%;border-radius:999px;object-fit:cover;">` : (nama || 'SC').slice(0, 2).toUpperCase(); box.classList.add('clickable'); dot.classList.remove('hidden'); }
-    }
-    function triggerQuickPhotoChange() { if (state.participant && state.participant.username) { document.getElementById('quickPhotoInput').value = ''; document.getElementById('quickPhotoInput').click(); } }
-    function handleQuickPhotoChange(event) {
-      const file = event.target.files[0]; if (!file || !state.participant) return;
-      compressImageFile(file, 300, 0.7, compressed => {
-        gasApi('updateParticipantPhoto', { username: state.participant.username, photoBase64: compressed }).then(res => {
-          if (res.ok) { state.participant.fotoUrl = res.fotoUrl; setHeaderUser(state.participant.nama, res.fotoUrl, false); }
-        });
-      });
-    }
-    function compressImageFile(file, maxSize, quality, cb) {
-      const reader = new FileReader();
-      reader.onload = e => { const img = new Image(); img.onload = () => { let w = img.width, h = img.height; if (w > h && w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; } else if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; } const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); cb(c.toDataURL('image/jpeg', quality)); }; img.src = e.target.result; };
-      reader.readAsDataURL(file);
-    }
+    function setBtnLoading(btn, isLoading, loadingText) { if (!btn) return; if (isLoading) { if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spinner"></span> ${loadingText || 'Memproses...'}`; } else { btn.disabled = false; if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml; } }
     function showMsg(elId, text, type = 'info') { const el = document.getElementById(elId); if (el) el.innerHTML = `<div class="msg ${type}">${text}</div>`; }
     function escapeAttr(s) { return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
-
-    function openPengumumanView() {
-      hideAllViews(); document.getElementById('viewPengumuman').classList.remove('hidden'); setFabAndHome(false, false);
-      document.getElementById('pengDetailBox').classList.add('hidden'); document.getElementById('pengListBox').classList.remove('hidden');
-      document.getElementById('pengListBox').innerHTML = '<div class="muted">Memuat pengumuman...</div>';
-      gasApi('getPengumumanList').then(list => {
-        cachedPengumuman = Array.isArray(list) ? list : [];
-        document.getElementById('pengListBox').innerHTML = cachedPengumuman.length
-          ? cachedPengumuman.map((item, idx) => `<button type="button" class="info-title-btn" onclick="showPengumumanDetail(${idx})"><span>${escapeAttr(item.judul)}</span><span>→</span></button>`).join('')
-          : '<div class="msg info">Belum ada pengumuman saat ini.</div>';
-      });
+    function onSelectHistoryCode(code) { loadAdminDashboard(null, code); }
+    function createNewQuizCode() { const nextCode = adminState.suggestedNextCode || 'KODE-1'; document.getElementById('adminKodeSoal').value = nextCode; adminState.isPublished = false; updatePublishUi(false); showMsg('adminMsg', `Kode baru digenerate: <b>${escapeAttr(nextCode)}</b>.`, 'info'); }
+    function updatePublishUi(isPublished) { const badge = document.getElementById('adminPublishBadge'), resetBtn = document.getElementById('btnResetForm'); badge.textContent = isPublished ? 'TERBIT (RESET NONAKTIF)' : 'DRAFT'; badge.className = 'pill-status ' + (isPublished ? 'pill-pub' : 'pill-draft'); resetBtn.disabled = !!isPublished; }
+    function resetFormOnly() { if (adminState.isPublished) return; for (let i = 0; i < 10; i++) { document.querySelector(`[data-q-soal="${i}"]`).value = ''; ['A', 'B', 'C', 'D'].forEach(k => document.querySelector(`[data-q-opt="${k}"][data-idx="${i}"]`).value = ''); document.querySelector(`[data-q-key="${i}"]`).value = ''; } }
+    function handlePengumumanFoto(event) { const file = event.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = e => { const img = new Image(); img.onload = () => { let w = img.width, h = img.height, maxSize = 900; if (w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; } const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); adminState.pengPhotoBase64 = c.toDataURL('image/jpeg', 0.8); }; img.src = e.target.result; }; reader.readAsDataURL(file); }
+    function renderRewardCodeCheckboxes(availableCodes, selectedCodes) {
+      const wrap = document.getElementById('adminRewardCodeCheckboxes'), selectedSet = {};
+      (selectedCodes || []).forEach(c => { selectedSet[String(c).toLowerCase()] = true; });
+      wrap.innerHTML = (availableCodes && availableCodes.length)
+        ? availableCodes.map(code => `<label style="display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #a7f3d0;padding:7px 11px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;"><input type="checkbox" class="reward-code-cb" value="${escapeAttr(code)}" ${selectedSet[String(code).toLowerCase()] ? 'checked' : ''} style="width:auto;margin:0;" /><span>${escapeAttr(code)}</span></label>`).join('')
+        : '<span class="muted" style="font-size:12px;">Semua kode soal sudah ditandai reward-nya keluar.</span>';
     }
-    function showPengumumanDetail(idx) {
-      const item = cachedPengumuman[idx]; if (!item) return;
-      document.getElementById('pengListBox').classList.add('hidden'); document.getElementById('pengDetailBox').classList.remove('hidden');
-      document.getElementById('pengDetailTitle').textContent = item.judul;
-      const img = document.getElementById('pengDetailImg');
-      if (item.fotoUrl) { img.src = item.fotoUrl; img.classList.remove('hidden'); } else img.classList.add('hidden');
-      document.getElementById('pengDetailDesc').textContent = item.deskripsi || '';
-    }
-    function backToPengList() { document.getElementById('pengDetailBox').classList.add('hidden'); document.getElementById('pengListBox').classList.remove('hidden'); }
-
-    function openTentangView() {
-      hideAllViews(); document.getElementById('viewTentang').classList.remove('hidden'); setFabAndHome(false, false);
-      document.getElementById('tentangListBox').innerHTML = '<div class="muted">Memuat info Tentang Soca...</div>';
-      gasApi('getTentangSocaList').then(list => {
-        document.getElementById('tentangListBox').innerHTML = (Array.isArray(list) && list.length)
-          ? list.map((item, idx) => `<div class="acc-item" id="acc-${idx}"><button type="button" class="acc-head" onclick="toggleAcc(${idx})"><span>${escapeAttr(item.judul)}</span><span id="acc-arrow-${idx}">▾</span></button><div class="acc-body">${escapeAttr(item.deskripsi)}</div></div>`).join('')
-          : '<div class="msg info">Belum ada informasi Tentang Soca.</div>';
-      });
-    }
-    function toggleAcc(idx) { const el = document.getElementById('acc-' + idx); document.getElementById('acc-arrow-' + idx).textContent = el.classList.toggle('open') ? '▴' : '▾'; }
-
-    function openScoreView() { hideAllViews(); document.getElementById('viewScore').classList.remove('hidden'); setFabAndHome(false, false); document.getElementById('checkUsername').value = document.getElementById('inputUsername').value.trim(); document.getElementById('scoreResult').innerHTML = ''; }
-    function populateScoreKodeDropdown(kodeList) {
-      const sel = document.getElementById('checkKode'), list = Array.isArray(kodeList) ? kodeList : [], cur = sel.value;
-      sel.innerHTML = '<option value="TOTAL_NILAI">⭐ Total Nilai (Akumulasi)</option>' + list.map(k => `<option value="${escapeAttr(k)}">${escapeAttr(k)}</option>`).join('');
-      sel.value = cur || 'TOTAL_NILAI';
-    }
-    function renderAvatarHtml(fotoUrl, nama, cls) { return fotoUrl ? `<div class="${cls}"><img src="${escapeAttr(fotoUrl)}" alt="${escapeAttr(nama)}" style="width:100%;height:100%;border-radius:999px;object-fit:cover;"></div>` : `<div class="${cls}">${escapeAttr((nama || 'SC').slice(0, 2).toUpperCase())}</div>`; }
-    function renderTop5Html(top5, highlightUsername) {
-      if (!Array.isArray(top5) || !top5.length) return '';
-      const medals = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
-      return `<div class="top5-title">🔥 Top 5 Nilai Tertinggi &amp; Tercepat</div>` + top5.map((item, i) => `<div class="lb-item ${item.username === highlightUsername ? 'is-me' : ''}"><div class="lb-left"><div class="lb-pos">${medals[i] || (item.rank + '.')}</div>${renderAvatarHtml(item.fotoUrl, item.nama, 'lb-avatar')}<div style="min-width:0;"><div style="font-weight:700;">${escapeAttr(item.nama)} ${item.username === highlightUsername ? '(Kamu)' : ''}</div><div class="muted" style="font-size:12px;">@${escapeAttr(item.maskedUsername || item.username)}</div></div></div><div class="lb-right"><div style="font-weight:800;color:#047857;">Nilai: ${item.totalBenar}</div><div class="muted" style="font-size:11px;">⚡ ${escapeAttr(item.kecepatanText)}</div></div></div>`).join('');
-    }
-    function toggleRewardBox() { const box = document.getElementById('rewardBox'); if (box) box.classList.toggle('hidden'); }
-    function logRewardClick() { if (!lastScorePayload) return; gasApi('recordRewardClaim', { username: lastScorePayload.username, nama: lastScorePayload.nama, rank: lastScorePayload.rank, periodLabel: lastScorePayload.periodLabel, claimType: 'Klaim Reward', totalBenar: lastScorePayload.totalBenar }); }
-    function handleCheckScore(btnEl) {
-      const u = document.getElementById('checkUsername').value.trim(), c = document.getElementById('checkKode').value;
-      setBtnLoading(btnEl, true, 'Ngecek...');
-      gasApi('checkScore', { username: u, kodeSoal: c }).then(res => {
+    function loadAdminDashboard(btnEl, filterKode) {
+      const pass = document.getElementById('adminPass').value || adminPassword;
+      const isLoggedIn = !document.getElementById('adminPanel').classList.contains('hidden');
+      const msgTarget = isLoggedIn ? 'adminMsg' : 'adminLoginMsg';
+      setBtnLoading(btnEl, true, 'Memuat...');
+      gasApi('adminGetDashboard', { password: pass, filterKode: filterKode || '' }).then(data => {
         setBtnLoading(btnEl, false);
-        if (!res.ok) { showMsg('scoreResult', res.message, 'err'); return; }
-        if (res.status === 'NOT_FOUND' || res.status === 'PENDING_DEADLINE') { showMsg('scoreResult', res.message + renderTop5Html(res.top5, u.toLowerCase()), 'info'); return; }
-        lastScorePayload = res;
-        const btn1 = res.canClaimReward && res.claimRewardUrl ? `<a class="reward-link-btn reward-link-1" href="${escapeAttr(res.claimRewardUrl)}" target="_blank" rel="noopener noreferrer" onclick="logRewardClick()">Klaim Reward ↗</a>` : `<span class="reward-link-btn is-disabled">Klaim Reward 🔒 (Khusus Top 5)</span>`;
-        const claimHtml = res.canShowClaimBtn ? `<button type="button" class="btn-claim" onclick="toggleRewardBox()">Klaim 💸</button><div id="rewardBox" class="reward-box hidden"><div style="font-weight:800;color:#1e3a8a;">🎁 Menu Reward</div><div class="muted" style="font-size:12px;margin-top:2px;">${res.rewardNote ? escapeAttr(res.rewardNote) : (res.isTop5 ? 'Selamat, kamu masuk Top 5! Silakan klaim reward kamu.' : 'Reward khusus untuk peringkat Top 5.')}</div>${btn1}</div>` : '';
-        document.getElementById('scoreResult').innerHTML = `<div class="score-card"><div class="score-user-row">${renderAvatarHtml(res.fotoUrl, res.nama, 'score-avatar')}<div><div class="row" style="gap:6px;margin-bottom:3px;"><span class="rank-badge">Urutan ke-${res.rank} dari ${res.totalPesertaRanking}</span><span class="muted" style="font-size:12px;">${escapeAttr(res.kodeSoal)}</span></div><div style="font-weight:800;font-size:16px;">${escapeAttr(res.nama)} <span class="muted">(@${escapeAttr(res.username)})</span></div><div class="muted" style="font-size:12px;">Periode: ${escapeAttr(res.periodLabel || res.kodeSoal)}</div><div style="font-size:14px;color:#047857;font-weight:700;">Nilai: ${res.totalBenar}${res.isTotalMode ? '' : ' / ' + res.maxBenar} • ⚡ ${escapeAttr(res.kecepatanText)}</div></div></div>${claimHtml}</div>${renderTop5Html(res.top5, res.username)}`;
-      });
+        if (data && data.ok === false) { showMsg(msgTarget, data.message || 'Password salah.', 'err'); return; }
+        adminPassword = pass; adminState.suggestedNextCode = data.suggestedNextCode; adminState.lastCode = data.lastCode; adminState.isPublished = !!data.isPublished;
+        document.getElementById('adminLoginBox').classList.add('hidden'); document.getElementById('adminPanel').classList.remove('hidden'); document.getElementById('adminFabBtn').classList.remove('hidden');
+        switchAdminTab(currentAdminTab);
+        document.getElementById('statTotal').textContent = data.summary.totalPeserta; document.getElementById('statDone').textContent = data.summary.sudahMengerjakan; document.getElementById('statPending').textContent = data.summary.belumMengerjakanCount;
+        document.getElementById('adminKodeSoal').value = data.selectedCode || data.meta.kodeSoal || ''; document.getElementById('adminDeadline').value = data.meta.deadlineInput || '';
+        document.getElementById('adminLastCodeHint').textContent = `Kode terakhir: ${data.lastCode || '-'} • Saran kode berikutnya: ${data.suggestedNextCode || '-'}`;
+        updatePublishUi(!!data.isPublished);
+        document.getElementById('adminHistorySelect').innerHTML = (data.kodeList || []).map(k => `<option value="${escapeAttr(k)}" ${k === data.selectedCode ? 'selected' : ''}>${escapeAttr(k)}</option>`).join('');
+        const reward = data.reward || {};
+        document.getElementById('adminRewardActive').checked = !!reward.active; document.getElementById('adminRewardPeriodName').value = reward.periodName || ''; document.getElementById('adminRewardStart').value = reward.startDate || ''; document.getElementById('adminRewardEnd').value = reward.endDate || ''; document.getElementById('adminClaimRewardUrl').value = reward.claimRewardUrl || '';
+        renderRewardCodeCheckboxes(data.availableRewardCodes || [], reward.periodCodes || []);
+        document.getElementById('adminQuestionsContainer').innerHTML = data.questions.map((q, idx) => `<div class="q-editor"><strong style="color:#4338ca;">Soal ${idx + 1}</strong><input data-q-soal="${idx}" value="${escapeAttr(q.soal)}" placeholder="Teks soal" style="margin-top:6px;margin-bottom:6px;" /><div class="row"><input data-q-opt="A" data-idx="${idx}" value="${escapeAttr(q.A)}" placeholder="Opsi A" style="flex:1;min-width:120px;" /><input data-q-opt="B" data-idx="${idx}" value="${escapeAttr(q.B)}" placeholder="Opsi B" style="flex:1;min-width:120px;" /><input data-q-opt="C" data-idx="${idx}" value="${escapeAttr(q.C)}" placeholder="Opsi C" style="flex:1;min-width:120px;" /><input data-q-opt="D" data-idx="${idx}" value="${escapeAttr(q.D)}" placeholder="Opsi D" style="flex:1;min-width:120px;" /><select data-q-key="${idx}" style="width:95px;"><option value="">Kunci</option>${['A','B','C','D'].map(k => `<option value="${k}" ${q.kunci===k?'selected':''}>${k}</option>`).join('')}</select></div></div>`).join('');
+        document.getElementById('adminSubmissionsBody').innerHTML = data.submissions.map(s => `<tr><td>${s.tanggal}</td><td>${s.nama}</td><td>${s.username}</td><td>${s.kodeSoal}</td><td><b>${s.totalBenar}</b></td><td>${s.statusTimer}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Belum ada data pada kode ini.</td></tr>';
+        document.getElementById('adminMsg').innerHTML = '';
+      }).catch(err => { setBtnLoading(btnEl, false); showMsg(msgTarget, err.message || 'Gagal terhubung ke API.', 'err'); });
+    }
+    function saveAdminQuiz(btnEl) {
+      const questions = Array.from({ length: 10 }, (_, i) => ({ soal: document.querySelector(`[data-q-soal="${i}"]`).value, A: document.querySelector(`[data-q-opt="A"][data-idx="${i}"]`).value, B: document.querySelector(`[data-q-opt="B"][data-idx="${i}"]`).value, C: document.querySelector(`[data-q-opt="C"][data-idx="${i}"]`).value, D: document.querySelector(`[data-q-opt="D"][data-idx="${i}"]`).value, kunci: document.querySelector(`[data-q-key="${i}"]`).value }));
+      const kodeSoal = document.getElementById('adminKodeSoal').value.trim();
+      setBtnLoading(btnEl, true, 'Menerbitkan...');
+      gasApi('adminSaveQuiz', { password: adminPassword, data: { kodeSoal, waktuPengerjaan: document.getElementById('adminDeadline').value, questions } }).then(res => { setBtnLoading(btnEl, false); showMsg('adminMsg', res.message, res.ok ? 'ok' : 'err'); if (res.ok) loadAdminDashboard(null, kodeSoal); });
+    }
+    function saveAdminReward(btnEl) {
+      const checkedCodes = Array.from(document.querySelectorAll('.reward-code-cb:checked')).map(el => el.value);
+      setBtnLoading(btnEl, true, 'Menyimpan...');
+      gasApi('adminSaveRewardConfig', { password: adminPassword, cfg: { active: document.getElementById('adminRewardActive').checked, periodName: document.getElementById('adminRewardPeriodName').value.trim(), startDate: document.getElementById('adminRewardStart').value, endDate: document.getElementById('adminRewardEnd').value, periodCodesList: checkedCodes, claimRewardUrl: document.getElementById('adminClaimRewardUrl').value.trim(), markIssued: document.getElementById('adminMarkRewardIssued').checked } }).then(res => { setBtnLoading(btnEl, false); document.getElementById('adminMarkRewardIssued').checked = false; showMsg('adminMsg', res.message, res.ok ? 'ok' : 'err'); if (res.ok) loadAdminDashboard(null, document.getElementById('adminKodeSoal').value.trim()); });
+    }
+    function submitPengumuman(btnEl) {
+      setBtnLoading(btnEl, true, 'Menambah...');
+      gasApi('adminAddPengumuman', { password: adminPassword, payload: { judul: document.getElementById('adminPengJudul').value.trim(), deskripsi: document.getElementById('adminPengDesc').value.trim(), fotoUrl: document.getElementById('adminPengFotoUrl').value.trim(), photoBase64: adminState.pengPhotoBase64 } }).then(res => { setBtnLoading(btnEl, false); showMsg('adminMsg', res.message, res.ok ? 'ok' : 'err'); if (res.ok) { document.getElementById('adminPengJudul').value = ''; document.getElementById('adminPengDesc').value = ''; document.getElementById('adminPengFotoUrl').value = ''; document.getElementById('adminPengFotoFile').value = ''; adminState.pengPhotoBase64 = ''; } });
+    }
+    function submitTentang(btnEl) {
+      setBtnLoading(btnEl, true, 'Menambah...');
+      gasApi('adminAddTentangSoca', { password: adminPassword, payload: { judul: document.getElementById('adminTentangJudul').value.trim(), deskripsi: document.getElementById('adminTentangDesc').value.trim() } }).then(res => { setBtnLoading(btnEl, false); showMsg('adminMsg', res.message, res.ok ? 'ok' : 'err'); if (res.ok) { document.getElementById('adminTentangJudul').value = ''; document.getElementById('adminTentangDesc').value = ''; } });
     }
 
-    function init() {
-      setFabAndHome(true, false);
-      gasApi('getInitialData').then(data => {
-        state.meta = data;
-        document.getElementById('metaKode').textContent = data.kodeSoal || '-';
-        document.getElementById('metaDeadline').textContent = data.deadlineRaw || '-';
-        document.getElementById('metaStatus').textContent = data.isExpired ? 'Sudah Berakhir' : 'Aktif Nih!';
-        populateScoreKodeDropdown(data.kodeList);
-      });
+    function cekRefUsername() {
+      const raw = (document.getElementById('adminCheckRefUser').value || '').trim();
+      const resEl = document.getElementById('adminCheckRefResult');
+      if (!raw) {
+        resEl.textContent = 'Masukkan username dulu ya.';
+        return;
+      }
+      const clean = encodeURIComponent(raw);
+      const url = `https://planc.chensora.co.id/ref/${clean}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(raw).catch(() => {});
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+      resEl.innerHTML = `Membuka <b>${escapeAttr(raw)}</b> di tab baru (username sudah disalin). Jika halaman tujuan tidak memuat otomatis, cek di <a href="https://planc.chensora.co.id/ref/" target="_blank" rel="noopener noreferrer">halaman utama ref</a>.`;
     }
-    function handleCheckStart(btnEl) {
-      const u = document.getElementById('inputUsername').value.trim();
-      setBtnLoading(btnEl, true, 'Ngecek...');
-      gasApi('checkAndStartQuiz', { username: u }).then(res => {
-        setBtnLoading(btnEl, false);
-        if (res.status === 'NOT_REGISTERED') { showMsg('startMsg', res.message, 'info'); document.getElementById('registerBox').classList.remove('hidden'); return; }
-        if (res.status === 'ALREADY_SUBMITTED') { state.participant = res.participant; setHeaderUser(res.participant.nama, res.participant.fotoUrl, false); document.getElementById('alreadyDoneText').textContent = res.message; hideAllViews(); document.getElementById('viewAlreadyDone').classList.remove('hidden'); setFabAndHome(false, false); return; }
-        if (!res.ok) { showMsg('startMsg', res.message, 'err'); return; }
-        startQuizSession(res);
-      });
-    }
-    function handlePhotoCompress(event) { const file = event.target.files[0]; if (!file) return; compressImageFile(file, 300, 0.7, compressed => { state.compressedPhotoBase64 = compressed; const prev = document.getElementById('fotoPreview'); prev.src = compressed; prev.classList.remove('hidden'); }); }
-    function handleRegister(btnEl) {
-      setBtnLoading(btnEl, true, 'Mendaftar...');
-      gasApi('registerParticipant', { username: document.getElementById('inputUsername').value.trim(), nama: document.getElementById('regNama').value.trim(), photoBase64: state.compressedPhotoBase64 }).then(res => {
-        setBtnLoading(btnEl, false); if (!res.ok) { showMsg('startMsg', res.message, 'err'); return; } handleCheckStart(document.getElementById('btnCheckStart'));
-      });
-    }
-    function startQuizSession(res) {
-      state.meta = res.meta; state.participant = res.participant; state.questions = res.questions; state.currentIndex = 0; state.answers = Array(10).fill(''); state.durations = Array(10).fill(0); state.autoNextFlags = Array(10).fill(false);
-      setHeaderUser(res.participant.nama, res.participant.fotoUrl, false); document.getElementById('welcomeName').textContent = res.participant.nama || res.participant.username;
-      hideAllViews(); document.getElementById('viewWelcome').classList.remove('hidden'); setFabAndHome(false, false);
-    }
-    function beginQuestionsFromWelcome() { hideAllViews(); document.getElementById('viewQuiz').classList.remove('hidden'); setFabAndHome(false, true); renderQuestion(); }
-    function renderQuestion() {
-      clearInterval(state.timerId); const q = state.questions[state.currentIndex]; if (!q) { finishQuiz(); return; }
-      document.getElementById('qProgress').textContent = `Soal ${state.currentIndex + 1} / ${state.questions.length}`;
-      document.getElementById('progressFill').style.width = `${((state.currentIndex + 1) / state.questions.length) * 100}%`;
-      document.getElementById('qText').textContent = `${q.index}. ${q.soal}`;
-      const optWrap = document.getElementById('qOptions'); optWrap.innerHTML = '';
-      ['A', 'B', 'C', 'D'].forEach(key => { const btn = document.createElement('button'); btn.type = 'button'; btn.dataset.optKey = key; btn.className = 'option-btn' + (state.answers[state.currentIndex] === key ? ' selected' : ''); btn.innerHTML = `<span class="opt-letter">${key}</span><span>${escapeAttr(q.options[key])}</span>`; btn.onclick = () => { state.answers[state.currentIndex] = key; document.querySelectorAll('#qOptions .option-btn').forEach(b => b.classList.toggle('selected', b.dataset.optKey === key)); }; optWrap.appendChild(btn); });
-      state.secondsLeft = state.meta.secondsPerQuestion || 20; state.questionStartMs = Date.now(); updateTimerPill();
-      state.timerId = setInterval(() => { state.secondsLeft--; updateTimerPill(); if (state.secondsLeft <= 0) nextQuestion(true); }, 1000);
-    }
-    function updateTimerPill() { const p = document.getElementById('timerPill'); p.textContent = `⏱ ${state.secondsLeft}s`; p.classList.toggle('urgent', state.secondsLeft <= 5); }
-    function nextQuestion(isAuto) { clearInterval(state.timerId); state.durations[state.currentIndex] = Math.round((Date.now() - state.questionStartMs) / 1000); state.autoNextFlags[state.currentIndex] = isAuto; if (state.currentIndex + 1 < state.questions.length) { state.currentIndex++; renderQuestion(); } else finishQuiz(); }
-    function finishQuiz() {
-      clearInterval(state.timerId); hideAllViews(); document.getElementById('viewDone').classList.remove('hidden'); setFabAndHome(false, false);
-      gasApi('submitQuizAnswers', { username: state.participant.username, answers: state.answers, durations: state.durations, autoNextFlags: state.autoNextFlags }).then(res => { document.getElementById('doneSubMessage').textContent = res && res.message ? res.message : 'Jawaban tersimpan!'; });
-    }
-    window.addEventListener('DOMContentLoaded', init);
   </script>
 </body>
 </html>
