@@ -153,6 +153,19 @@
       <div class="field"><label for="checkKode">Kode Soal (Riwayat Jawaban)</label><select id="checkKode"></select></div>
       <button id="btnCheckScore" type="button" class="btn-primary" style="width:100%;" onclick="handleCheckScore(this)">Cek Nilai Sekarang</button>
       <div id="scoreResult"></div>
+
+      <div id="scoreRegisterBox" class="card hidden" style="margin-top:16px;">
+        <h3>Daftar Peserta Dulu Guys!</h3>
+        <div class="field"><label for="scoreRegUsername">Username</label><input id="scoreRegUsername" type="text" readonly /></div>
+        <div class="field"><label for="scoreRegNama">Nama Lengkap / Panggilan</label><input id="scoreRegNama" type="text" placeholder="Ketik nama kamu..." /></div>
+        <div class="field">
+          <label for="scoreRegFoto">Foto Profil (otomatis dikompres)</label>
+          <input id="scoreRegFoto" type="file" accept="image/*" onchange="handleScorePhotoCompress(event)" />
+          <img id="scoreFotoPreview" class="hidden" style="width:76px;height:76px;border-radius:999px;object-fit:cover;margin-top:8px;" />
+        </div>
+        <button id="btnScoreRegister" type="button" class="btn-primary" style="width:100%;" onclick="handleScoreRegister(this)">Daftar &amp; Cek Nilai Lagi</button>
+        <div id="scoreRegMsg"></div>
+      </div>
     </section>
 
     <section id="viewWelcome" class="card hidden">
