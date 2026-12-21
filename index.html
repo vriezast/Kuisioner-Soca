@@ -198,7 +198,7 @@
   <script>
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyCuhzcu4mTO5Agv-D0JXGeWMKuqaPzMES_kVGfFCPZQus-Rh3eX91vOspp_suLWZbe/exec';
     const DEFAULT_LOGO_URL = 'https://drive.google.com/thumbnail?id=1pJ_Guib-vtTo0WVJVybDk65kP1VUIbCm&sz=w300';
-    let lastScorePayload = null, cachedPengumuman = [];
+    let lastScorePayload = null, cachedPengumuman = [], scoreCompressedPhotoBase64 = '';
     let state = { meta: null, participant: null, questions: [], currentIndex: 0, answers: Array(10).fill(''), durations: Array(10).fill(0), autoNextFlags: Array(10).fill(false), timerId: null, secondsLeft: 20, questionStartMs: 0, compressedPhotoBase64: '' };
 
     function gasApi(action, payload = {}) {
@@ -278,7 +278,49 @@
     }
     function toggleAcc(idx) { const el = document.getElementById('acc-' + idx); document.getElementById('acc-arrow-' + idx).textContent = el.classList.toggle('open') ? '▴' : '▾'; }
 
-    function openScoreView() { hideAllViews(); document.getElementById('viewScore').classList.remove('hidden'); setFabAndHome(false, false); document.getElementById('checkUsername').value = document.getElementById('inputUsername').value.trim(); document.getElementById('scoreResult').innerHTML = ''; }
+    function openScoreView() {
+      hideAllViews();
+      document.getElementById('viewScore').classList.remove('hidden');
+      setFabAndHome(false, false);
+      document.getElementById('checkUsername').value = document.getElementById('inputUsername').value.trim();
+      document.getElementById('scoreResult').innerHTML = '';
+      document.getElementById('scoreRegisterBox').classList.add('hidden');
+      document.getElementById('scoreRegMsg').innerHTML = '';
+    }
+
+    function handleScorePhotoCompress(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressImageFile(file, 300, 0.7, compressed => {
+        scoreCompressedPhotoBase64 = compressed;
+        const prev = document.getElementById('scoreFotoPreview');
+        prev.src = compressed;
+        prev.classList.remove('hidden');
+      });
+    }
+
+    function handleScoreRegister(btnEl) {
+      const u = document.getElementById('scoreRegUsername').value.trim();
+      const nama = document.getElementById('scoreRegNama').value.trim();
+      setBtnLoading(btnEl, true, 'Mendaftar...');
+      gasApi('registerParticipant', {
+        username: u,
+        nama: nama,
+        photoBase64: scoreCompressedPhotoBase64
+      }).then(res => {
+        setBtnLoading(btnEl, false);
+        if (!res.ok) {
+          showMsg('scoreRegMsg', res.message, 'err');
+          return;
+        }
+        document.getElementById('inputUsername').value = u;
+        document.getElementById('scoreRegisterBox').classList.add('hidden');
+        document.getElementById('scoreRegMsg').innerHTML = '';
+        showMsg('scoreResult', 'Pendaftaran berhasil! Mengecek nilai...', 'ok');
+        handleCheckScore(document.getElementById('btnCheckScore'));
+      });
+    }
+
     function populateScoreKodeDropdown(kodeList) {
       const sel = document.getElementById('checkKode'), list = Array.isArray(kodeList) ? kodeList : [], cur = sel.value;
       sel.innerHTML = '<option value="TOTAL_NILAI">⭐ Total Nilai (Akumulasi)</option>' + list.map(k => `<option value="${escapeAttr(k)}">${escapeAttr(k)}</option>`).join('');
@@ -292,12 +334,24 @@
     }
     function toggleRewardBox() { const box = document.getElementById('rewardBox'); if (box) box.classList.toggle('hidden'); }
     function logRewardClick() { if (!lastScorePayload) return; gasApi('recordRewardClaim', { username: lastScorePayload.username, nama: lastScorePayload.nama, rank: lastScorePayload.rank, periodLabel: lastScorePayload.periodLabel, claimType: 'Klaim Reward', totalBenar: lastScorePayload.totalBenar }); }
+
     function handleCheckScore(btnEl) {
       const u = document.getElementById('checkUsername').value.trim(), c = document.getElementById('checkKode').value;
       setBtnLoading(btnEl, true, 'Ngecek...');
       gasApi('checkScore', { username: u, kodeSoal: c }).then(res => {
         setBtnLoading(btnEl, false);
         if (!res.ok) { showMsg('scoreResult', res.message, 'err'); return; }
+        if (res.status === 'NOT_REGISTERED') {
+          showMsg('scoreResult', res.message + renderTop5Html(res.top5, u.toLowerCase()), 'info');
+          document.getElementById('scoreRegUsername').value = res.username || u.toLowerCase();
+          document.getElementById('scoreRegNama').value = '';
+          document.getElementById('scoreFotoPreview').classList.add('hidden');
+          scoreCompressedPhotoBase64 = '';
+          document.getElementById('scoreRegMsg').innerHTML = '';
+          document.getElementById('scoreRegisterBox').classList.remove('hidden');
+          return;
+        }
+        document.getElementById('scoreRegisterBox').classList.add('hidden');
         if (res.status === 'NOT_FOUND' || res.status === 'PENDING_DEADLINE') { showMsg('scoreResult', res.message + renderTop5Html(res.top5, u.toLowerCase()), 'info'); return; }
         lastScorePayload = res;
         const btn1 = res.canClaimReward && res.claimRewardUrl ? `<a class="reward-link-btn reward-link-1" href="${escapeAttr(res.claimRewardUrl)}" target="_blank" rel="noopener noreferrer" onclick="logRewardClick()">Klaim Reward ↗</a>` : `<span class="reward-link-btn is-disabled">Klaim Reward 🔒 (Khusus Top 5)</span>`;
