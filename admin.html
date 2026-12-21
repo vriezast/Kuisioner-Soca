@@ -138,14 +138,17 @@
           </div>
         </div>
 
-        <div id="adminTabProgres" class="hidden">
-          <div class="q-editor" style="margin-bottom:12px;">
+        <div class="q-editor" style="margin-bottom:12px;">
             <strong style="color:#312e81;">Cek Cepat Username Kepesertaan</strong>
             <div class="row" style="margin-top:8px;">
               <input id="adminCheckRefUser" type="text" placeholder="Ketik username peserta..." style="flex:1;min-width:200px;" />
-              <button type="button" class="btn-primary" onclick="cekRefUsername()">Cek</button>
+              <button type="button" class="btn-primary" onclick="cekRefUsername()">Cek di Sini</button>
+              <button type="button" class="btn-secondary" onclick="tutupPreviewRef()">Tutup</button>
             </div>
             <div id="adminCheckRefResult" class="muted" style="font-size:12px;margin-top:6px;"></div>
+            <div id="adminRefFrameWrap" class="hidden" style="margin-top:10px;">
+              <iframe id="adminRefFrame" style="width:100%;height:420px;border:1.5px solid #c7d2fe;border-radius:12px;background:#fff;"></iframe>
+            </div>
           </div>
 
           <h3>Progres Peserta</h3>
