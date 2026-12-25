@@ -150,6 +150,7 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     .btn-primary { background: var(--primary-grad); color: #fff; }
     .btn-secondary { background: #e2e8f0; color: #1e293b; }
+    .btn-wa { background: #16a34a; color: #fff; }
     .btn-trophy { background: linear-gradient(135deg, #fde68a 0%, #fbbf24 100%); color: #78350f; border: 2px solid #fff; padding: 9px 14px; }
     .btn-claim { margin-top: 10px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; width: 100%; }
     .reward-box { margin-top: 12px; padding: 14px; border-radius: 14px; background: linear-gradient(135deg, #eef2ff 0%, #ecfeff 100%); border: 1.5px solid #93c5fd; }
@@ -187,6 +188,13 @@
       color: #78350f;
       font-size: 13px;
       line-height: 1.55;
+    }
+    .pin-box {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 1.5px solid #c7d2fe;
     }
     .score-card { margin-top: 12px; padding: 14px; border-radius: 14px; background: #ecfdf5; border: 1.5px solid #6ee7b7; }
     .score-user-row { display: flex; align-items: center; gap: 12px; }
@@ -256,14 +264,46 @@
         <div class="meta-box"><div class="muted">Batas Hari &amp; Tanggal</div><div id="metaDeadline" style="font-weight:800;font-size:14px;color:#0e7490;">Memuat...</div></div>
         <div class="meta-box"><div class="muted">Status Periode</div><div id="metaStatus" style="font-weight:800;font-size:16px;color:#047857;">Memuat...</div></div>
       </div>
-      <div class="field"><label for="inputUsername">Username Kamu</label><input id="inputUsername" type="text" placeholder="Ketik username kamu di sini..." /></div>
+      <div class="field"><label for="inputUsername">Username Kamu</label><input id="inputUsername" type="text" placeholder="Ketik username kamu di sini..." oninput="resetStartSubBoxes()" /></div>
       <button id="btnCheckStart" type="button" class="btn-primary" style="width:100%;padding:13px;" onclick="handleCheckStart(this)">Cek &amp; Gass Mulai 🚀</button>
+
+      <!-- Verifikasi PIN (Pengguna Lama yang Sudah Punya PIN) -->
+      <div id="startPinVerifyBox" class="pin-box hidden">
+        <h3 style="color:#312e81;">🔐 Masukkan PIN Akun</h3>
+        <div class="field" style="margin-top:8px;">
+          <label for="startVerifyPin">PIN (4–8 digit angka)</label>
+          <input id="startVerifyPin" type="password" inputmode="numeric" maxlength="8" placeholder="Masukkan 4–8 angka..." oninput="sanitizePinInput(this)" />
+        </div>
+        <div class="row">
+          <button id="btnStartVerifyPin" type="button" class="btn-primary" style="flex:1;" onclick="handleCheckStart(this, true)">Verifikasi &amp; Mulai</button>
+          <button type="button" class="btn-wa" onclick="handleForgotPinWa(document.getElementById('inputUsername').value, 'startMsg')">Lupa PIN? Minta Admin WA</button>
+        </div>
+      </div>
+
+      <!-- Update Akun: Buat PIN Pertama Kali (Pengguna Lama Tanpa PIN) -->
+      <div id="startPinSetupBox" class="pin-box hidden">
+        <h3 style="color:#92400e;">⚠️ Update Akun: Buat PIN</h3>
+        <p class="muted" style="font-size:13px;margin-bottom:10px;">Akun kamu sudah terdaftar, tapi PIN belum dibuat. Tambahkan PIN angka (4–8 digit) biar akunmu makin aman.</p>
+        <div class="field">
+          <label for="startSetupPin">PIN Baru (4–8 digit angka)</label>
+          <input id="startSetupPin" type="password" inputmode="numeric" maxlength="8" placeholder="Contoh: 1234" oninput="sanitizePinInput(this)" />
+        </div>
+        <div class="field">
+          <label for="startSetupPinConfirm">Ulangi PIN Baru</label>
+          <input id="startSetupPinConfirm" type="password" inputmode="numeric" maxlength="8" placeholder="Ketik ulang PIN baru..." oninput="sanitizePinInput(this)" />
+        </div>
+        <button id="btnStartSetupPin" type="button" class="btn-primary" style="width:100%;" onclick="handleSetupPin('start', this)">Simpan PIN &amp; Lanjutkan</button>
+      </div>
+
+      <!-- Pendaftaran Pengguna Baru -->
       <div id="registerBox" class="card hidden" style="margin-top:16px;">
         <h3>Yuk Daftar Bentar Guys!</h3>
         <div class="reg-note">
           <strong>Catatan penting:</strong> Pakai username yang sama persis sama akun Soca kamu ya guys. Reward cuma buat username resmi yang terdaftar di Soca—kalau pakai username ngasal/acak, otomatis gugur ya! 😉
         </div>
         <div class="field"><label for="regNama">Nama Lengkap / Panggilan</label><input id="regNama" type="text" /></div>
+        <div class="field"><label for="regPin">Buat PIN Keamanan (4–8 digit angka)</label><input id="regPin" type="password" inputmode="numeric" maxlength="8" placeholder="Hanya angka, min 4 maks 8 digit" oninput="sanitizePinInput(this)" /></div>
+        <div class="field"><label for="regPinConfirm">Ulangi PIN Keamanan</label><input id="regPinConfirm" type="password" inputmode="numeric" maxlength="8" placeholder="Ketik ulang PIN..." oninput="sanitizePinInput(this)" /></div>
         <div class="field"><label for="regFoto">Foto Profil (otomatis dikompres)</label><input id="regFoto" type="file" accept="image/*" onchange="handlePhotoCompress(event)" /><img id="fotoPreview" class="hidden" style="width:76px;height:76px;border-radius:999px;object-fit:cover;margin-top:8px;" /></div>
         <button id="btnRegister" type="button" class="btn-primary" style="width:100%;" onclick="handleRegister(this)">Daftar &amp; Langsung Mulai</button>
       </div>
@@ -288,9 +328,38 @@
 
     <section id="viewScore" class="card hidden">
       <h2>🏆 Cek Nilai Kamu</h2>
-      <div class="field" style="margin-top:12px;"><label for="checkUsername">Username</label><input id="checkUsername" type="text" /></div>
+      <div class="field" style="margin-top:12px;"><label for="checkUsername">Username</label><input id="checkUsername" type="text" oninput="resetScoreSubBoxes()" /></div>
       <div class="field"><label for="checkKode">Kode Soal (Riwayat Jawaban)</label><select id="checkKode"></select></div>
       <button id="btnCheckScore" type="button" class="btn-primary" style="width:100%;" onclick="handleCheckScore(this)">Cek Nilai Sekarang</button>
+
+      <!-- Verifikasi PIN Cek Nilai -->
+      <div id="scorePinVerifyBox" class="pin-box hidden">
+        <h3 style="color:#312e81;">🔐 Masukkan PIN untuk Lihat Nilai</h3>
+        <div class="field" style="margin-top:8px;">
+          <label for="scoreVerifyPin">PIN (4–8 digit angka)</label>
+          <input id="scoreVerifyPin" type="password" inputmode="numeric" maxlength="8" placeholder="Masukkan 4–8 angka..." oninput="sanitizePinInput(this)" />
+        </div>
+        <div class="row">
+          <button id="btnScoreVerifyPin" type="button" class="btn-primary" style="flex:1;" onclick="handleCheckScore(this, true)">Verifikasi &amp; Lihat Nilai</button>
+          <button type="button" class="btn-wa" onclick="handleForgotPinWa(document.getElementById('checkUsername').value, 'scoreResult')">Lupa PIN? Minta Admin WA</button>
+        </div>
+      </div>
+
+      <!-- Update Akun / Buat PIN di Halaman Cek Nilai -->
+      <div id="scorePinSetupBox" class="pin-box hidden">
+        <h3 style="color:#92400e;">⚠️ Update Akun: Buat PIN</h3>
+        <p class="muted" style="font-size:13px;margin-bottom:10px;">Akun kamu sudah terdaftar, tapi PIN belum dibuat. Tambahkan PIN angka (4–8 digit) terlebih dahulu.</p>
+        <div class="field">
+          <label for="scoreSetupPin">PIN Baru (4–8 digit angka)</label>
+          <input id="scoreSetupPin" type="password" inputmode="numeric" maxlength="8" placeholder="Contoh: 1234" oninput="sanitizePinInput(this)" />
+        </div>
+        <div class="field">
+          <label for="scoreSetupPinConfirm">Ulangi PIN Baru</label>
+          <input id="scoreSetupPinConfirm" type="password" inputmode="numeric" maxlength="8" placeholder="Ketik ulang PIN baru..." oninput="sanitizePinInput(this)" />
+        </div>
+        <button id="btnScoreSetupPin" type="button" class="btn-primary" style="width:100%;" onclick="handleSetupPin('score', this)">Simpan PIN &amp; Cek Nilai</button>
+      </div>
+
       <div id="scoreResult"></div>
 
       <div id="scoreRegisterBox" class="card hidden" style="margin-top:16px;">
@@ -300,6 +369,8 @@
         </div>
         <div class="field"><label for="scoreRegUsername">Username</label><input id="scoreRegUsername" type="text" readonly /></div>
         <div class="field"><label for="scoreRegNama">Nama Lengkap / Panggilan</label><input id="scoreRegNama" type="text" placeholder="Ketik nama kamu..." /></div>
+        <div class="field"><label for="scoreRegPin">Buat PIN Keamanan (4–8 digit angka)</label><input id="scoreRegPin" type="password" inputmode="numeric" maxlength="8" placeholder="Hanya angka, min 4 maks 8 digit" oninput="sanitizePinInput(this)" /></div>
+        <div class="field"><label for="scoreRegPinConfirm">Ulangi PIN Keamanan</label><input id="scoreRegPinConfirm" type="password" inputmode="numeric" maxlength="8" placeholder="Ketik ulang PIN..." oninput="sanitizePinInput(this)" /></div>
         <div class="field">
           <label for="scoreRegFoto">Foto Profil (otomatis dikompres)</label>
           <input id="scoreRegFoto" type="file" accept="image/*" onchange="handleScorePhotoCompress(event)" />
@@ -340,17 +411,79 @@
   <script>
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyCuhzcu4mTO5Agv-D0JXGeWMKuqaPzMES_kVGfFCPZQus-Rh3eX91vOspp_suLWZbe/exec';
     const DEFAULT_LOGO_URL = 'https://drive.google.com/thumbnail?id=1pJ_Guib-vtTo0WVJVybDk65kP1VUIbCm&sz=w300';
+    const ADMIN_WA_NUMBER = '6287800104850';
     let lastScorePayload = null, cachedPengumuman = [], scoreCompressedPhotoBase64 = '';
     let splashFinished = false, popupShownOnce = false;
     let state = { meta: null, participant: null, questions: [], currentIndex: 0, answers: Array(10).fill(''), durations: Array(10).fill(0), autoNextFlags: Array(10).fill(false), timerId: null, secondsLeft: 20, questionStartMs: 0, compressedPhotoBase64: '' };
 
-    function runSplashScreen() {
-      const splash = document.getElementById('splashScreen');
-      if (!splash) {
-        splashFinished = true;
-        tryShowImportantPopup();
+    function sanitizePinInput(el) {
+      el.value = String(el.value || '').replace(/\D/g, '').slice(0, 8);
+    }
+    function isValidPin(pin) {
+      return /^\d{4,8}$/.test(String(pin || '').trim());
+    }
+    function resetStartSubBoxes() {
+      document.getElementById('startPinVerifyBox').classList.add('hidden');
+      document.getElementById('startPinSetupBox').classList.add('hidden');
+      document.getElementById('registerBox').classList.add('hidden');
+      document.getElementById('startMsg').innerHTML = '';
+    }
+    function resetScoreSubBoxes() {
+      document.getElementById('scorePinVerifyBox').classList.add('hidden');
+      document.getElementById('scorePinSetupBox').classList.add('hidden');
+      document.getElementById('scoreRegisterBox').classList.add('hidden');
+      document.getElementById('scoreResult').innerHTML = '';
+    }
+
+    function handleForgotPinWa(username, msgElId) {
+      const u = String(username || '').trim().toLowerCase();
+      const fallbackUrl = `https://wa.me/${ADMIN_WA_NUMBER}?text=${encodeURIComponent(
+        `Halo Admin SOCA TEAM MB, saya lupa PIN akun.\nUsername: ${u || '-'}\nMohon bantu reset PIN ya.`
+      )}`;
+      if (!u) {
+        window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
         return;
       }
+      gasApi('requestPinReset', { username: u, note: 'Lupa PIN (via index.html)' }).then(res => {
+        const targetUrl = (res && res.waUrl) ? res.waUrl : fallbackUrl;
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+        if (msgElId) showMsg(msgElId, (res && res.message) || 'Membuka WhatsApp Admin...', 'info');
+      }).catch(() => {
+        window.open(fallbackUrl, '_blank', 'noopener,noreferrer');
+      });
+    }
+
+    function handleSetupPin(mode, btnEl) {
+      const isStart = mode === 'start';
+      const u = document.getElementById(isStart ? 'inputUsername' : 'checkUsername').value.trim();
+      const pin = document.getElementById(isStart ? 'startSetupPin' : 'scoreSetupPin').value.trim();
+      const pin2 = document.getElementById(isStart ? 'startSetupPinConfirm' : 'scoreSetupPinConfirm').value.trim();
+      const msgId = isStart ? 'startMsg' : 'scoreResult';
+
+      if (!isValidPin(pin)) { showMsg(msgId, 'PIN wajib angka saja, minimal 4 dan maksimal 8 digit.', 'err'); return; }
+      if (pin !== pin2) { showMsg(msgId, 'Konfirmasi PIN tidak sama. Cek lagi ya!', 'err'); return; }
+
+      setBtnLoading(btnEl, true, 'Menyimpan PIN...');
+      gasApi('updateParticipantPin', { username: u, pin: pin }).then(res => {
+        setBtnLoading(btnEl, false);
+        if (!res.ok) { showMsg(msgId, res.message, 'err'); return; }
+        if (isStart) {
+          document.getElementById('startPinSetupBox').classList.add('hidden');
+          document.getElementById('startVerifyPin').value = pin;
+          showMsg('startMsg', res.message, 'ok');
+          handleCheckStart(document.getElementById('btnCheckStart'), true);
+        } else {
+          document.getElementById('scorePinSetupBox').classList.add('hidden');
+          document.getElementById('scoreVerifyPin').value = pin;
+          showMsg('scoreResult', res.message, 'ok');
+          handleCheckScore(document.getElementById('btnCheckScore'), true);
+        }
+      });
+    }
+
+    function runSplashScreen() {
+      const splash = document.getElementById('splashScreen');
+      if (!splash) { splashFinished = true; tryShowImportantPopup(); return; }
       setTimeout(() => {
         splash.classList.add('fade-out');
         setTimeout(() => {
@@ -365,8 +498,7 @@
       if (!splashFinished || popupShownOnce || !state.meta || !state.meta.popup) return;
       const popup = state.meta.popup;
       if (!popup.active) return;
-      const hasContent = !!(popup.judul || popup.deskripsi || popup.fotoUrl);
-      if (!hasContent) return;
+      if (!(popup.judul || popup.deskripsi || popup.fotoUrl)) return;
 
       const overlay = document.getElementById('popupPengumumanOverlay');
       if (!overlay) return;
@@ -377,12 +509,8 @@
       descEl.classList.toggle('hidden', !popup.deskripsi);
 
       const imgEl = document.getElementById('popupImg');
-      if (popup.fotoUrl) {
-        imgEl.src = popup.fotoUrl;
-        imgEl.classList.remove('hidden');
-      } else {
-        imgEl.classList.add('hidden');
-      }
+      if (popup.fotoUrl) { imgEl.src = popup.fotoUrl; imgEl.classList.remove('hidden'); }
+      else { imgEl.classList.add('hidden'); }
 
       document.getElementById('btnLanjutDariPopup').textContent = popup.buttonText || 'Lanjut ke Halaman Awal →';
       overlay.classList.remove('hidden');
@@ -476,9 +604,8 @@
       document.getElementById('viewScore').classList.remove('hidden');
       setFabAndHome(false, false);
       document.getElementById('checkUsername').value = document.getElementById('inputUsername').value.trim();
-      document.getElementById('scoreResult').innerHTML = '';
-      document.getElementById('scoreRegisterBox').classList.add('hidden');
-      document.getElementById('scoreRegMsg').innerHTML = '';
+      document.getElementById('scoreVerifyPin').value = '';
+      resetScoreSubBoxes();
     }
 
     function handleScorePhotoCompress(event) {
@@ -495,22 +622,26 @@
     function handleScoreRegister(btnEl) {
       const u = document.getElementById('scoreRegUsername').value.trim();
       const nama = document.getElementById('scoreRegNama').value.trim();
+      const pin = document.getElementById('scoreRegPin').value.trim();
+      const pin2 = document.getElementById('scoreRegPinConfirm').value.trim();
+      if (!isValidPin(pin)) { showMsg('scoreRegMsg', 'PIN wajib angka saja, minimal 4 dan maksimal 8 digit.', 'err'); return; }
+      if (pin !== pin2) { showMsg('scoreRegMsg', 'Konfirmasi PIN tidak sama. Cek lagi ya!', 'err'); return; }
+
       setBtnLoading(btnEl, true, 'Mendaftar...');
       gasApi('registerParticipant', {
         username: u,
         nama: nama,
+        pin: pin,
         photoBase64: scoreCompressedPhotoBase64
       }).then(res => {
         setBtnLoading(btnEl, false);
-        if (!res.ok) {
-          showMsg('scoreRegMsg', res.message, 'err');
-          return;
-        }
+        if (!res.ok) { showMsg('scoreRegMsg', res.message, 'err'); return; }
         document.getElementById('inputUsername').value = u;
+        document.getElementById('scoreVerifyPin').value = pin;
         document.getElementById('scoreRegisterBox').classList.add('hidden');
         document.getElementById('scoreRegMsg').innerHTML = '';
         showMsg('scoreResult', 'Pendaftaran berhasil! Mengecek nilai...', 'ok');
-        handleCheckScore(document.getElementById('btnCheckScore'));
+        handleCheckScore(document.getElementById('btnCheckScore'), true);
       });
     }
 
@@ -528,23 +659,42 @@
     function toggleRewardBox() { const box = document.getElementById('rewardBox'); if (box) box.classList.toggle('hidden'); }
     function logRewardClick() { if (!lastScorePayload) return; gasApi('recordRewardClaim', { username: lastScorePayload.username, nama: lastScorePayload.nama, rank: lastScorePayload.rank, periodLabel: lastScorePayload.periodLabel, claimType: 'Klaim Reward', totalBenar: lastScorePayload.totalBenar }); }
 
-    function handleCheckScore(btnEl) {
+    function handleCheckScore(btnEl, withPin = false) {
       const u = document.getElementById('checkUsername').value.trim(), c = document.getElementById('checkKode').value;
+      const pin = withPin ? document.getElementById('scoreVerifyPin').value.trim() : document.getElementById('scoreVerifyPin').value.trim();
       setBtnLoading(btnEl, true, 'Ngecek...');
-      gasApi('checkScore', { username: u, kodeSoal: c }).then(res => {
+      gasApi('checkScore', { username: u, kodeSoal: c, pin: pin }).then(res => {
         setBtnLoading(btnEl, false);
         if (!res.ok) { showMsg('scoreResult', res.message, 'err'); return; }
+
+        document.getElementById('scorePinVerifyBox').classList.add('hidden');
+        document.getElementById('scorePinSetupBox').classList.add('hidden');
+        document.getElementById('scoreRegisterBox').classList.add('hidden');
+
+        if (res.status === 'PIN_REQUIRED_SETUP') {
+          showMsg('scoreResult', res.message, 'info');
+          document.getElementById('scoreSetupPin').value = '';
+          document.getElementById('scoreSetupPinConfirm').value = '';
+          document.getElementById('scorePinSetupBox').classList.remove('hidden');
+          return;
+        }
+        if (res.status === 'PIN_REQUIRED' || res.status === 'PIN_INVALID') {
+          showMsg('scoreResult', res.message, res.status === 'PIN_INVALID' ? 'err' : 'info');
+          document.getElementById('scorePinVerifyBox').classList.remove('hidden');
+          return;
+        }
         if (res.status === 'NOT_REGISTERED') {
           showMsg('scoreResult', res.message + renderTop5Html(res.top5, u.toLowerCase()), 'info');
           document.getElementById('scoreRegUsername').value = res.username || u.toLowerCase();
           document.getElementById('scoreRegNama').value = '';
+          document.getElementById('scoreRegPin').value = '';
+          document.getElementById('scoreRegPinConfirm').value = '';
           document.getElementById('scoreFotoPreview').classList.add('hidden');
           scoreCompressedPhotoBase64 = '';
           document.getElementById('scoreRegMsg').innerHTML = '';
           document.getElementById('scoreRegisterBox').classList.remove('hidden');
           return;
         }
-        document.getElementById('scoreRegisterBox').classList.add('hidden');
         if (res.status === 'NOT_FOUND' || res.status === 'PENDING_DEADLINE') { showMsg('scoreResult', res.message + renderTop5Html(res.top5, u.toLowerCase()), 'info'); return; }
         lastScorePayload = res;
         const btn1 = res.canClaimReward && res.claimRewardUrl ? `<a class="reward-link-btn reward-link-1" href="${escapeAttr(res.claimRewardUrl)}" target="_blank" rel="noopener noreferrer" onclick="logRewardClick()">Klaim Reward ↗</a>` : `<span class="reward-link-btn is-disabled">Klaim Reward 🔒 (Khusus Top 5)</span>`;
@@ -565,12 +715,35 @@
         tryShowImportantPopup();
       });
     }
-    function handleCheckStart(btnEl) {
+    function handleCheckStart(btnEl, withPin = false) {
       const u = document.getElementById('inputUsername').value.trim();
+      const pin = withPin ? document.getElementById('startVerifyPin').value.trim() : document.getElementById('startVerifyPin').value.trim();
       setBtnLoading(btnEl, true, 'Ngecek...');
-      gasApi('checkAndStartQuiz', { username: u }).then(res => {
+      gasApi('checkAndStartQuiz', { username: u, pin: pin }).then(res => {
         setBtnLoading(btnEl, false);
-        if (res.status === 'NOT_REGISTERED') { showMsg('startMsg', res.message, 'info'); document.getElementById('registerBox').classList.remove('hidden'); return; }
+        document.getElementById('startPinVerifyBox').classList.add('hidden');
+        document.getElementById('startPinSetupBox').classList.add('hidden');
+        document.getElementById('registerBox').classList.add('hidden');
+
+        if (res.status === 'PIN_REQUIRED_SETUP') {
+          showMsg('startMsg', res.message, 'info');
+          document.getElementById('startSetupPin').value = '';
+          document.getElementById('startSetupPinConfirm').value = '';
+          document.getElementById('startPinSetupBox').classList.remove('hidden');
+          return;
+        }
+        if (res.status === 'PIN_REQUIRED' || res.status === 'PIN_INVALID') {
+          showMsg('startMsg', res.message, res.status === 'PIN_INVALID' ? 'err' : 'info');
+          document.getElementById('startPinVerifyBox').classList.remove('hidden');
+          return;
+        }
+        if (res.status === 'NOT_REGISTERED') {
+          showMsg('startMsg', res.message, 'info');
+          document.getElementById('regPin').value = '';
+          document.getElementById('regPinConfirm').value = '';
+          document.getElementById('registerBox').classList.remove('hidden');
+          return;
+        }
         if (res.status === 'ALREADY_SUBMITTED') { state.participant = res.participant; setHeaderUser(res.participant.nama, res.participant.fotoUrl, false); document.getElementById('alreadyDoneText').textContent = res.message; hideAllViews(); document.getElementById('viewAlreadyDone').classList.remove('hidden'); setFabAndHome(false, false); return; }
         if (!res.ok) { showMsg('startMsg', res.message, 'err'); return; }
         startQuizSession(res);
@@ -578,9 +751,22 @@
     }
     function handlePhotoCompress(event) { const file = event.target.files[0]; if (!file) return; compressImageFile(file, 300, 0.7, compressed => { state.compressedPhotoBase64 = compressed; const prev = document.getElementById('fotoPreview'); prev.src = compressed; prev.classList.remove('hidden'); }); }
     function handleRegister(btnEl) {
+      const pin = document.getElementById('regPin').value.trim();
+      const pin2 = document.getElementById('regPinConfirm').value.trim();
+      if (!isValidPin(pin)) { showMsg('startMsg', 'PIN wajib angka saja, minimal 4 dan maksimal 8 digit.', 'err'); return; }
+      if (pin !== pin2) { showMsg('startMsg', 'Konfirmasi PIN tidak sama. Cek lagi ya!', 'err'); return; }
+
       setBtnLoading(btnEl, true, 'Mendaftar...');
-      gasApi('registerParticipant', { username: document.getElementById('inputUsername').value.trim(), nama: document.getElementById('regNama').value.trim(), photoBase64: state.compressedPhotoBase64 }).then(res => {
-        setBtnLoading(btnEl, false); if (!res.ok) { showMsg('startMsg', res.message, 'err'); return; } handleCheckStart(document.getElementById('btnCheckStart'));
+      gasApi('registerParticipant', {
+        username: document.getElementById('inputUsername').value.trim(),
+        nama: document.getElementById('regNama').value.trim(),
+        pin: pin,
+        photoBase64: state.compressedPhotoBase64
+      }).then(res => {
+        setBtnLoading(btnEl, false);
+        if (!res.ok) { showMsg('startMsg', res.message, 'err'); return; }
+        document.getElementById('startVerifyPin').value = pin;
+        handleCheckStart(document.getElementById('btnCheckStart'), true);
       });
     }
     function startQuizSession(res) {
