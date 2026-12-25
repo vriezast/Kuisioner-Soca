@@ -168,6 +168,22 @@
         </div>
 
         <div id="adminTabProgres" class="hidden">
+          <div class="q-editor" style="margin-bottom:12px;background:#eef2ff;border-color:#a5b4fc;">
+            <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+              <strong style="color:#312e81;">👁️ Visibilitas Kode di Cek Nilai Peserta</strong>
+              <div class="row" style="gap:6px;">
+                <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="setAllScoreVis(true)">Pilih Semua</button>
+                <button type="button" class="btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="setAllScoreVis(false)">Kosongkan</button>
+              </div>
+            </div>
+            <label class="row" style="margin-bottom:10px;cursor:pointer;">
+              <input id="adminScoreVisEnabled" type="checkbox" style="width:auto;" />
+              <span><b>Aktifkan Filter</b> (hanya kode terpilih yang muncul di Cek Nilai &amp; ikut akumulasi)</span>
+            </label>
+            <div id="adminScoreVisCheckboxes" class="row" style="gap:8px;margin-bottom:12px;"></div>
+            <button id="btnSaveScoreVis" type="button" class="btn-primary" onclick="saveScoreVisibility(this)">Simpan Tampilan Cek Nilai</button>
+          </div>
+
           <div class="q-editor" style="margin-bottom:12px;background:#fffbeb;border-color:#fcd34d;">
             <div class="row" style="justify-content:space-between;margin-bottom:8px;">
               <strong style="color:#92400e;">🔐 Permintaan Reset PIN Peserta</strong>
@@ -279,6 +295,29 @@
         ? availableCodes.map(code => `<label style="display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #a7f3d0;padding:7px 11px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;"><input type="checkbox" class="reward-code-cb" value="${escapeAttr(code)}" ${selectedSet[String(code).toLowerCase()] ? 'checked' : ''} style="width:auto;margin:0;" /><span>${escapeAttr(code)}</span></label>`).join('')
         : '<span class="muted" style="font-size:12px;">Semua kode soal sudah ditandai reward-nya keluar.</span>';
     }
+    function renderScoreVisibilityCheckboxes(allCodes, selectedCodes) {
+      const wrap = document.getElementById('adminScoreVisCheckboxes');
+      const selectedSet = {};
+      (selectedCodes || []).forEach(c => { selectedSet[String(c).toLowerCase()] = true; });
+      wrap.innerHTML = (allCodes && allCodes.length)
+        ? allCodes.map(code => `<label style="display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #c7d2fe;padding:7px 11px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;"><input type="checkbox" class="score-vis-cb" value="${escapeAttr(code)}" ${selectedSet[String(code).toLowerCase()] ? 'checked' : ''} style="width:auto;margin:0;" /><span>${escapeAttr(code)}</span></label>`).join('')
+        : '<span class="muted" style="font-size:12px;">Belum ada riwayat kode soal.</span>';
+    }
+    function setAllScoreVis(checked) {
+      document.querySelectorAll('.score-vis-cb').forEach(el => { el.checked = !!checked; });
+    }
+    function saveScoreVisibility(btnEl) {
+      const enabled = document.getElementById('adminScoreVisEnabled').checked;
+      const codes = Array.from(document.querySelectorAll('.score-vis-cb:checked')).map(el => el.value);
+      setBtnLoading(btnEl, true, 'Menyimpan...');
+      gasApi('adminSaveScoreVisibility', { password: adminPassword, cfg: { enabled, codes } }).then(res => {
+        setBtnLoading(btnEl, false);
+        showMsg('adminMsg', res.message || 'Tersimpan.', res.ok ? 'ok' : 'err');
+      }).catch(err => {
+        setBtnLoading(btnEl, false);
+        showMsg('adminMsg', err.message || 'Gagal menyimpan.', 'err');
+      });
+    }
     function loadPinResetRequests() {
       if (!adminPassword) return;
       gasApi('adminGetPinResetRequests', { password: adminPassword }).then(res => {
@@ -340,6 +379,9 @@
         const reward = data.reward || {};
         document.getElementById('adminRewardActive').checked = !!reward.active; document.getElementById('adminRewardPeriodName').value = reward.periodName || ''; document.getElementById('adminRewardStart').value = reward.startDate || ''; document.getElementById('adminRewardEnd').value = reward.endDate || ''; document.getElementById('adminClaimRewardUrl').value = reward.claimRewardUrl || '';
         renderRewardCodeCheckboxes(data.availableRewardCodes || [], reward.periodCodes || []);
+        const vis = data.scoreVisibility || { enabled: false, codes: [] };
+        document.getElementById('adminScoreVisEnabled').checked = !!vis.enabled;
+        renderScoreVisibilityCheckboxes(data.kodeList || [], vis.codes || []);
         const popup = data.popup || {};
         document.getElementById('adminPopupActive').checked = !!popup.active;
         document.getElementById('adminPopupJudul').value = popup.judul || '';
