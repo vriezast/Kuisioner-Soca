@@ -109,7 +109,7 @@
           <div class="q-editor" style="background:#f0f9ff;border-color:#7dd3fc;">
             <strong style="color:#0369a1;font-size:15px;">🗓️ Jadwal Otomatis Pergantian Soal (WIB)</strong>
             <div class="muted" style="font-size:13px;margin:6px 0 12px;">
-              Atur tanggal aktif tiap kode soal dari <b>Bank Soal</b>. Pastikan Anda sudah memasang <b>Time-driven Trigger</b> harian di Apps Script untuk fungsi <code>runScheduledQuizRotation_</code>.
+              Atur tanggal aktif tiap kode soal dari <b>Bank Soal</b>. Pastikan Anda sudah memasang <b>Time-driven Trigger</b> harian di Apps Script untuk fungsi <code>triggerScheduledQuizRotation</code>.
             </div>
             <label class="row" style="margin-bottom:12px;cursor:pointer;">
               <input id="adminSchedEnabled" type="checkbox" style="width:auto;" />
@@ -310,7 +310,6 @@
     function updatePublishUi(isPublished) { const badge = document.getElementById('adminPublishBadge'), resetBtn = document.getElementById('btnResetForm'); badge.textContent = isPublished ? 'TERBIT (RESET NONAKTIF)' : 'DRAFT'; badge.className = 'pill-status ' + (isPublished ? 'pill-pub' : 'pill-draft'); resetBtn.disabled = !!isPublished; }
     function resetFormOnly() { if (adminState.isPublished) return; for (let i = 0; i < 10; i++) { document.querySelector(`[data-q-soal="${i}"]`).value = ''; ['A', 'B', 'C', 'D'].forEach(k => document.querySelector(`[data-q-opt="${k}"][data-idx="${i}"]`).value = ''); document.querySelector(`[data-q-key="${i}"]`).value = ''; } }
 
-    /* ==================== FILTER PROGRES PESERTA ==================== */
     function populateProgressFilter(kodeList, selectedCode) {
       const sel = document.getElementById('adminProgressFilterKode');
       const prev = sel.value;
@@ -346,7 +345,6 @@
         : '<tr><td colspan="6" class="muted">Tidak ada data yang cocok dengan filter.</td></tr>';
     }
 
-    /* ==================== JADWAL OTOMATIS ==================== */
     function renderScheduleRows(items) {
       const wrap = document.getElementById('adminScheduleRows');
       wrap.innerHTML = '';
