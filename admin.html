@@ -251,7 +251,20 @@
             </div>
           </div>
 
-          <h3>Progres Peserta</h3>
+          <div class="row" style="justify-content:space-between;align-items:flex-end;margin-bottom:8px;">
+            <h3 style="margin:0;">Progres Peserta</h3>
+            <span id="adminProgressCount" class="muted" style="font-size:12px;font-weight:700;">0 data</span>
+          </div>
+          <div class="row" style="margin-bottom:10px;">
+            <div style="flex:1;min-width:190px;">
+              <label for="adminProgressFilterKode">Filter Kode Pengerjaan</label>
+              <select id="adminProgressFilterKode" onchange="renderSubmissionsTable()"></select>
+            </div>
+            <div style="flex:1;min-width:190px;">
+              <label for="adminProgressSearch">Cari Nama / Username</label>
+              <input id="adminProgressSearch" type="text" placeholder="Ketik nama atau username..." oninput="renderSubmissionsTable()" />
+            </div>
+          </div>
           <div style="overflow-x:auto;">
             <table>
               <thead>
@@ -275,7 +288,7 @@
   <script>
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyCuhzcu4mTO5Agv-D0JXGeWMKuqaPzMES_kVGfFCPZQus-Rh3eX91vOspp_suLWZbe/exec';
     let adminPassword = '', currentAdminTab = 'soal', activeResetRowIndex = 0;
-    let adminState = { suggestedNextCode: 'KODE-1', lastCode: '', isPublished: false, pengPhotoBase64: '', popupPhotoBase64: '', kodeList: [] };
+    let adminState = { suggestedNextCode: 'KODE-1', lastCode: '', isPublished: false, pengPhotoBase64: '', popupPhotoBase64: '', kodeList: [], submissions: [] };
 
     function gasApi(action, payload = {}) {
       return fetch(GAS_WEB_APP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, payload }) }).then(r => r.json());
@@ -296,6 +309,42 @@
     function createNewQuizCode() { const nextCode = adminState.suggestedNextCode || 'KODE-1'; document.getElementById('adminKodeSoal').value = nextCode; adminState.isPublished = false; updatePublishUi(false); showMsg('adminMsg', `Kode baru digenerate: <b>${escapeAttr(nextCode)}</b>.`, 'info'); }
     function updatePublishUi(isPublished) { const badge = document.getElementById('adminPublishBadge'), resetBtn = document.getElementById('btnResetForm'); badge.textContent = isPublished ? 'TERBIT (RESET NONAKTIF)' : 'DRAFT'; badge.className = 'pill-status ' + (isPublished ? 'pill-pub' : 'pill-draft'); resetBtn.disabled = !!isPublished; }
     function resetFormOnly() { if (adminState.isPublished) return; for (let i = 0; i < 10; i++) { document.querySelector(`[data-q-soal="${i}"]`).value = ''; ['A', 'B', 'C', 'D'].forEach(k => document.querySelector(`[data-q-opt="${k}"][data-idx="${i}"]`).value = ''); document.querySelector(`[data-q-key="${i}"]`).value = ''; } }
+
+    /* ==================== FILTER PROGRES PESERTA ==================== */
+    function populateProgressFilter(kodeList, selectedCode) {
+      const sel = document.getElementById('adminProgressFilterKode');
+      const prev = sel.value;
+      const codes = Array.from(new Set(
+        (kodeList || []).concat((adminState.submissions || []).map(s => s.kodeSoal)).filter(Boolean)
+      ));
+      const opts = ['<option value="__ALL__">Semua Kode</option>']
+        .concat(codes.map(c => `<option value="${escapeAttr(c)}">${escapeAttr(c)}</option>`));
+      sel.innerHTML = opts.join('');
+      if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+        sel.value = prev;
+      } else if (selectedCode && Array.from(sel.options).some(o => o.value === selectedCode)) {
+        sel.value = selectedCode;
+      } else {
+        sel.value = '__ALL__';
+      }
+    }
+
+    function renderSubmissionsTable() {
+      const filterKode = (document.getElementById('adminProgressFilterKode').value || '__ALL__').toLowerCase();
+      const q = (document.getElementById('adminProgressSearch').value || '').trim().toLowerCase();
+      const rows = (adminState.submissions || []).filter(s => {
+        const matchKode = filterKode === '__all__' || String(s.kodeSoal || '').toLowerCase() === filterKode;
+        const matchQuery = !q
+          || String(s.nama || '').toLowerCase().includes(q)
+          || String(s.username || '').toLowerCase().includes(q)
+          || String(s.kodeSoal || '').toLowerCase().includes(q);
+        return matchKode && matchQuery;
+      });
+      document.getElementById('adminProgressCount').textContent = `${rows.length} dari ${(adminState.submissions || []).length} data`;
+      document.getElementById('adminSubmissionsBody').innerHTML = rows.length
+        ? rows.map(s => `<tr><td>${s.tanggal}</td><td>${s.nama}</td><td>${s.username}</td><td>${s.kodeSoal}</td><td><b>${s.totalBenar}</b></td><td>${s.statusTimer}</td></tr>`).join('')
+        : '<tr><td colspan="6" class="muted">Tidak ada data yang cocok dengan filter.</td></tr>';
+    }
 
     /* ==================== JADWAL OTOMATIS ==================== */
     function renderScheduleRows(items) {
@@ -456,6 +505,7 @@
         adminState.lastCode = data.lastCode;
         adminState.isPublished = !!data.isPublished;
         adminState.kodeList = data.kodeList || [];
+        adminState.submissions = data.submissions || [];
 
         document.getElementById('adminLoginBox').classList.add('hidden');
         document.getElementById('adminPanel').classList.remove('hidden');
@@ -495,7 +545,8 @@
         document.getElementById('adminPopupBtnText').value = popup.buttonText || 'Lanjut ke Halaman Awal →';
 
         document.getElementById('adminQuestionsContainer').innerHTML = data.questions.map((q, idx) => `<div class="q-editor"><strong style="color:#4338ca;">Soal ${idx + 1}</strong><input data-q-soal="${idx}" value="${escapeAttr(q.soal)}" placeholder="Teks soal" style="margin-top:6px;margin-bottom:6px;" /><div class="row"><input data-q-opt="A" data-idx="${idx}" value="${escapeAttr(q.A)}" placeholder="Opsi A" style="flex:1;min-width:120px;" /><input data-q-opt="B" data-idx="${idx}" value="${escapeAttr(q.B)}" placeholder="Opsi B" style="flex:1;min-width:120px;" /><input data-q-opt="C" data-idx="${idx}" value="${escapeAttr(q.C)}" placeholder="Opsi C" style="flex:1;min-width:120px;" /><input data-q-opt="D" data-idx="${idx}" value="${escapeAttr(q.D)}" placeholder="Opsi D" style="flex:1;min-width:120px;" /><select data-q-key="${idx}" style="width:95px;"><option value="">Kunci</option>${['A','B','C','D'].map(k => `<option value="${k}" ${q.kunci===k?'selected':''}>${k}</option>`).join('')}</select></div></div>`).join('');
-        document.getElementById('adminSubmissionsBody').innerHTML = data.submissions.map(s => `<tr><td>${s.tanggal}</td><td>${s.nama}</td><td>${s.username}</td><td>${s.kodeSoal}</td><td><b>${s.totalBenar}</b></td><td>${s.statusTimer}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Belum ada data pada kode ini.</td></tr>';
+        populateProgressFilter(data.kodeList || [], data.selectedCode || '');
+        renderSubmissionsTable();
         document.getElementById('adminMsg').innerHTML = '';
         loadPinResetRequests();
       }).catch(err => { setBtnLoading(btnEl, false); showMsg(msgTarget, err.message || 'Gagal terhubung ke API.', 'err'); });
