@@ -43,6 +43,8 @@
     th { background: #4f46e5; color: #fff; padding: 10px 8px; text-align: left; }
     td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: left; }
     .q-editor { border: 1.5px solid #c7d2fe; border-radius: 14px; padding: 14px; margin-bottom: 12px; background: #f8fafc; }
+    .sched-row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px; background: #fff; padding: 10px; border-radius: 12px; border: 1.5px solid #e2e8f0; }
+    @media (max-width: 600px) { .sched-row { grid-template-columns: 1fr 1fr; } }
     .pill-status { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; }
     .pill-pub { background: #dcfce7; color: #166534; }
     .pill-draft { background: #fef3c7; color: #92400e; }
@@ -53,6 +55,7 @@
   <button id="adminFabBtn" type="button" class="fab-menu-btn hidden" onclick="toggleAdminFab()" aria-label="Menu Admin">☰</button>
   <div id="adminFabDrawer" class="fab-drawer">
     <button type="button" class="fab-item active-tab" data-admin-tab="soal" onclick="switchAdminTab('soal')">📝 Editor 10 Soal</button>
+    <button type="button" class="fab-item" data-admin-tab="jadwal" onclick="switchAdminTab('jadwal')">🗓️ Jadwal Otomatis</button>
     <button type="button" class="fab-item" data-admin-tab="reward" onclick="switchAdminTab('reward')">🎁 Reward &amp; Periode</button>
     <button type="button" class="fab-item" data-admin-tab="pengumuman" onclick="switchAdminTab('pengumuman')">📢 Pengumuman Soca</button>
     <button type="button" class="fab-item" data-admin-tab="tentang" onclick="switchAdminTab('tentang')">ℹ️ Tentang Soca</button>
@@ -64,7 +67,7 @@
     <div class="topbar">
       <div class="user-badge">
         <div class="avatar"><img src="https://drive.google.com/thumbnail?id=1pJ_Guib-vtTo0WVJVybDk65kP1VUIbCm&sz=w300" alt="Logo" style="width:100%;height:100%;object-fit:cover;"></div>
-        <div><div style="font-weight:800;font-size:16px;">Panel Admin SOCA TEAM MB</div><div id="adminActiveSub" class="muted">Bank Soal, Reward, Pengumuman &amp; Tentang Soca</div></div>
+        <div><div style="font-weight:800;font-size:16px;">Panel Admin SOCA TEAM MB</div><div id="adminActiveSub" class="muted">Bank Soal, Jadwal Otomatis, Reward &amp; Pengumuman</div></div>
       </div>
     </div>
 
@@ -100,6 +103,30 @@
           <h3>Editor 10 Soal (Sesuai Kode Soal B2)</h3>
           <div id="adminQuestionsContainer"></div>
           <div class="row"><button id="btnPublishQuiz" type="button" class="btn-primary" onclick="saveAdminQuiz(this)">Terbitkan Soal</button><button id="btnResetForm" type="button" class="btn-danger" onclick="resetFormOnly()">Reset 10 Soal (Form)</button></div>
+        </div>
+
+        <div id="adminTabJadwal" class="hidden">
+          <div class="q-editor" style="background:#f0f9ff;border-color:#7dd3fc;">
+            <strong style="color:#0369a1;font-size:15px;">🗓️ Jadwal Otomatis Pergantian Soal (WIB)</strong>
+            <div class="muted" style="font-size:13px;margin:6px 0 12px;">
+              Atur tanggal aktif tiap kode soal dari <b>Bank Soal</b>. Pastikan Anda sudah memasang <b>Time-driven Trigger</b> harian di Apps Script untuk fungsi <code>runScheduledQuizRotation_</code>.
+            </div>
+            <label class="row" style="margin-bottom:12px;cursor:pointer;">
+              <input id="adminSchedEnabled" type="checkbox" style="width:auto;" />
+              <span><b>Aktifkan Jadwal Otomatis</b> (soal &amp; kode berganti otomatis sesuai tanggal WIB)</span>
+            </label>
+
+            <div class="row" style="justify-content:space-between;margin-bottom:8px;">
+              <span class="muted" style="font-size:12px;font-weight:700;">Kolom: Tanggal Mulai • Kode Soal • Batas Deadline (opsional)</span>
+              <button type="button" class="btn-secondary" style="padding:7px 12px;font-size:12px;" onclick="addScheduleRow()">+ Tambah Baris</button>
+            </div>
+            <div id="adminScheduleRows"></div>
+
+            <div class="row" style="margin-top:12px;">
+              <button id="btnSaveSchedule" type="button" class="btn-primary" onclick="saveAdminSchedule(this)">Simpan Jadwal Otomatis</button>
+              <button id="btnRunRotationNow" type="button" class="btn-secondary" onclick="runRotationNow(this)">Jalankan Rotasi Sekarang</button>
+            </div>
+          </div>
         </div>
 
         <div id="adminTabReward" class="hidden">
@@ -248,7 +275,7 @@
   <script>
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyCuhzcu4mTO5Agv-D0JXGeWMKuqaPzMES_kVGfFCPZQus-Rh3eX91vOspp_suLWZbe/exec';
     let adminPassword = '', currentAdminTab = 'soal', activeResetRowIndex = 0;
-    let adminState = { suggestedNextCode: 'KODE-1', lastCode: '', isPublished: false, pengPhotoBase64: '', popupPhotoBase64: '' };
+    let adminState = { suggestedNextCode: 'KODE-1', lastCode: '', isPublished: false, pengPhotoBase64: '', popupPhotoBase64: '', kodeList: [] };
 
     function gasApi(action, payload = {}) {
       return fetch(GAS_WEB_APP_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, payload }) }).then(r => r.json());
@@ -257,7 +284,7 @@
     function closeAdminFab() { document.getElementById('adminFabDrawer').classList.remove('open'); }
     function switchAdminTab(tab) {
       currentAdminTab = tab; closeAdminFab();
-      const map = { soal: ['adminTabSoal', 'Editor 10 Soal'], reward: ['adminTabReward', 'Pengaturan Reward & Periode'], pengumuman: ['adminTabPengumuman', 'Pengumuman Soca'], tentang: ['adminTabTentang', 'Tambah Tentang Soca'], progres: ['adminTabProgres', 'Progres Peserta'] };
+      const map = { soal: ['adminTabSoal', 'Editor 10 Soal'], jadwal: ['adminTabJadwal', 'Jadwal Otomatis Soal'], reward: ['adminTabReward', 'Pengaturan Reward & Periode'], pengumuman: ['adminTabPengumuman', 'Pengumuman Soca'], tentang: ['adminTabTentang', 'Tambah Tentang Soca'], progres: ['adminTabProgres', 'Progres Peserta'] };
       Object.keys(map).forEach(k => document.getElementById(map[k][0]).classList.toggle('hidden', k !== tab));
       document.querySelectorAll('#adminFabDrawer .fab-item').forEach(btn => btn.classList.toggle('active-tab', btn.dataset.adminTab === tab));
       document.getElementById('adminActiveSub').textContent = 'Menu: ' + (map[tab] ? map[tab][1] : '');
@@ -269,6 +296,62 @@
     function createNewQuizCode() { const nextCode = adminState.suggestedNextCode || 'KODE-1'; document.getElementById('adminKodeSoal').value = nextCode; adminState.isPublished = false; updatePublishUi(false); showMsg('adminMsg', `Kode baru digenerate: <b>${escapeAttr(nextCode)}</b>.`, 'info'); }
     function updatePublishUi(isPublished) { const badge = document.getElementById('adminPublishBadge'), resetBtn = document.getElementById('btnResetForm'); badge.textContent = isPublished ? 'TERBIT (RESET NONAKTIF)' : 'DRAFT'; badge.className = 'pill-status ' + (isPublished ? 'pill-pub' : 'pill-draft'); resetBtn.disabled = !!isPublished; }
     function resetFormOnly() { if (adminState.isPublished) return; for (let i = 0; i < 10; i++) { document.querySelector(`[data-q-soal="${i}"]`).value = ''; ['A', 'B', 'C', 'D'].forEach(k => document.querySelector(`[data-q-opt="${k}"][data-idx="${i}"]`).value = ''); document.querySelector(`[data-q-key="${i}"]`).value = ''; } }
+
+    /* ==================== JADWAL OTOMATIS ==================== */
+    function renderScheduleRows(items) {
+      const wrap = document.getElementById('adminScheduleRows');
+      wrap.innerHTML = '';
+      const list = Array.isArray(items) && items.length ? items : [{ date: '', code: '', deadline: '' }];
+      list.forEach(it => addScheduleRow(it.date, it.code, it.deadline));
+    }
+    function addScheduleRow(dateVal = '', codeVal = '', deadlineVal = '') {
+      const wrap = document.getElementById('adminScheduleRows');
+      const row = document.createElement('div');
+      row.className = 'sched-row';
+      const codes = adminState.kodeList || [];
+      const opts = ['<option value="">-- Kode Soal --</option>']
+        .concat(codes.map(c => `<option value="${escapeAttr(c)}" ${c === codeVal ? 'selected' : ''}>${escapeAttr(c)}</option>`))
+        .join('');
+      row.innerHTML = `
+        <input type="date" class="sched-date" value="${escapeAttr(dateVal)}" title="Tanggal mulai aktif (WIB)" />
+        <select class="sched-code">${opts}</select>
+        <input type="date" class="sched-deadline" value="${escapeAttr(deadlineVal)}" title="Deadline (opsional, default = tanggal mulai)" />
+        <button type="button" class="btn-danger" style="padding:10px 12px;" onclick="this.parentElement.remove()" title="Hapus baris">✕</button>
+      `;
+      wrap.appendChild(row);
+    }
+    function saveAdminSchedule(btnEl) {
+      const enabled = document.getElementById('adminSchedEnabled').checked;
+      const items = Array.from(document.querySelectorAll('#adminScheduleRows .sched-row')).map(row => ({
+        date: row.querySelector('.sched-date').value,
+        code: row.querySelector('.sched-code').value.trim(),
+        deadline: row.querySelector('.sched-deadline').value
+      })).filter(it => it.date && it.code);
+      setBtnLoading(btnEl, true, 'Menyimpan...');
+      gasApi('adminSaveQuizSchedule', { password: adminPassword, schedule: { enabled, items } }).then(res => {
+        setBtnLoading(btnEl, false);
+        showMsg('adminMsg', res.message || 'Jadwal tersimpan.', res.ok ? 'ok' : 'err');
+        if (res.ok && res.schedule) renderScheduleRows(res.schedule.items || []);
+      }).catch(err => {
+        setBtnLoading(btnEl, false);
+        showMsg('adminMsg', err.message || 'Gagal menyimpan jadwal.', 'err');
+      });
+    }
+    function runRotationNow(btnEl) {
+      setBtnLoading(btnEl, true, 'Menjalankan...');
+      gasApi('adminRunQuizRotationNow', { password: adminPassword }).then(res => {
+        setBtnLoading(btnEl, false);
+        const msg = res.skipped
+          ? (res.message || 'Tidak ada jadwal aktif hari ini.')
+          : (res.ok ? `Rotasi selesai! Kode aktif sekarang: <b>${escapeAttr(res.kodeSoal)}</b> (Deadline: ${escapeAttr(res.deadline)}).` : (res.message || 'Rotasi gagal.'));
+        showMsg('adminMsg', msg, res.ok ? (res.skipped ? 'info' : 'ok') : 'err');
+        if (res.ok && !res.skipped) loadAdminDashboard(null, res.kodeSoal);
+      }).catch(err => {
+        setBtnLoading(btnEl, false);
+        showMsg('adminMsg', err.message || 'Gagal menjalankan rotasi.', 'err');
+      });
+    }
+
     function handlePengumumanFoto(event) { const file = event.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = e => { const img = new Image(); img.onload = () => { let w = img.width, h = img.height, maxSize = 900; if (w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; } const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); adminState.pengPhotoBase64 = c.toDataURL('image/jpeg', 0.8); }; img.src = e.target.result; }; reader.readAsDataURL(file); }
     function handlePopupFoto(event) {
       const file = event.target.files[0];
@@ -368,26 +451,49 @@
       gasApi('adminGetDashboard', { password: pass, filterKode: filterKode || '' }).then(data => {
         setBtnLoading(btnEl, false);
         if (data && data.ok === false) { showMsg(msgTarget, data.message || 'Password salah.', 'err'); return; }
-        adminPassword = pass; adminState.suggestedNextCode = data.suggestedNextCode; adminState.lastCode = data.lastCode; adminState.isPublished = !!data.isPublished;
-        document.getElementById('adminLoginBox').classList.add('hidden'); document.getElementById('adminPanel').classList.remove('hidden'); document.getElementById('adminFabBtn').classList.remove('hidden');
+        adminPassword = pass;
+        adminState.suggestedNextCode = data.suggestedNextCode;
+        adminState.lastCode = data.lastCode;
+        adminState.isPublished = !!data.isPublished;
+        adminState.kodeList = data.kodeList || [];
+
+        document.getElementById('adminLoginBox').classList.add('hidden');
+        document.getElementById('adminPanel').classList.remove('hidden');
+        document.getElementById('adminFabBtn').classList.remove('hidden');
         switchAdminTab(currentAdminTab);
-        document.getElementById('statTotal').textContent = data.summary.totalPeserta; document.getElementById('statDone').textContent = data.summary.sudahMengerjakan; document.getElementById('statPending').textContent = data.summary.belumMengerjakanCount;
-        document.getElementById('adminKodeSoal').value = data.selectedCode || data.meta.kodeSoal || ''; document.getElementById('adminDeadline').value = data.meta.deadlineInput || '';
+
+        document.getElementById('statTotal').textContent = data.summary.totalPeserta;
+        document.getElementById('statDone').textContent = data.summary.sudahMengerjakan;
+        document.getElementById('statPending').textContent = data.summary.belumMengerjakanCount;
+        document.getElementById('adminKodeSoal').value = data.selectedCode || data.meta.kodeSoal || '';
+        document.getElementById('adminDeadline').value = data.meta.deadlineInput || '';
         document.getElementById('adminLastCodeHint').textContent = `Kode terakhir: ${data.lastCode || '-'} • Saran kode berikutnya: ${data.suggestedNextCode || '-'}`;
         updatePublishUi(!!data.isPublished);
         document.getElementById('adminHistorySelect').innerHTML = (data.kodeList || []).map(k => `<option value="${escapeAttr(k)}" ${k === data.selectedCode ? 'selected' : ''}>${escapeAttr(k)}</option>`).join('');
+
+        const sched = data.quizSchedule || { enabled: false, items: [] };
+        document.getElementById('adminSchedEnabled').checked = !!sched.enabled;
+        renderScheduleRows(sched.items || []);
+
         const reward = data.reward || {};
-        document.getElementById('adminRewardActive').checked = !!reward.active; document.getElementById('adminRewardPeriodName').value = reward.periodName || ''; document.getElementById('adminRewardStart').value = reward.startDate || ''; document.getElementById('adminRewardEnd').value = reward.endDate || ''; document.getElementById('adminClaimRewardUrl').value = reward.claimRewardUrl || '';
+        document.getElementById('adminRewardActive').checked = !!reward.active;
+        document.getElementById('adminRewardPeriodName').value = reward.periodName || '';
+        document.getElementById('adminRewardStart').value = reward.startDate || '';
+        document.getElementById('adminRewardEnd').value = reward.endDate || '';
+        document.getElementById('adminClaimRewardUrl').value = reward.claimRewardUrl || '';
         renderRewardCodeCheckboxes(data.availableRewardCodes || [], reward.periodCodes || []);
+
         const vis = data.scoreVisibility || { enabled: false, codes: [] };
         document.getElementById('adminScoreVisEnabled').checked = !!vis.enabled;
         renderScoreVisibilityCheckboxes(data.kodeList || [], vis.codes || []);
+
         const popup = data.popup || {};
         document.getElementById('adminPopupActive').checked = !!popup.active;
         document.getElementById('adminPopupJudul').value = popup.judul || '';
         document.getElementById('adminPopupDesc').value = popup.deskripsi || '';
         document.getElementById('adminPopupFotoUrl').value = (popup.fotoUrl && !popup.fotoUrl.startsWith('data:')) ? popup.fotoUrl : '';
         document.getElementById('adminPopupBtnText').value = popup.buttonText || 'Lanjut ke Halaman Awal →';
+
         document.getElementById('adminQuestionsContainer').innerHTML = data.questions.map((q, idx) => `<div class="q-editor"><strong style="color:#4338ca;">Soal ${idx + 1}</strong><input data-q-soal="${idx}" value="${escapeAttr(q.soal)}" placeholder="Teks soal" style="margin-top:6px;margin-bottom:6px;" /><div class="row"><input data-q-opt="A" data-idx="${idx}" value="${escapeAttr(q.A)}" placeholder="Opsi A" style="flex:1;min-width:120px;" /><input data-q-opt="B" data-idx="${idx}" value="${escapeAttr(q.B)}" placeholder="Opsi B" style="flex:1;min-width:120px;" /><input data-q-opt="C" data-idx="${idx}" value="${escapeAttr(q.C)}" placeholder="Opsi C" style="flex:1;min-width:120px;" /><input data-q-opt="D" data-idx="${idx}" value="${escapeAttr(q.D)}" placeholder="Opsi D" style="flex:1;min-width:120px;" /><select data-q-key="${idx}" style="width:95px;"><option value="">Kunci</option>${['A','B','C','D'].map(k => `<option value="${k}" ${q.kunci===k?'selected':''}>${k}</option>`).join('')}</select></div></div>`).join('');
         document.getElementById('adminSubmissionsBody').innerHTML = data.submissions.map(s => `<tr><td>${s.tanggal}</td><td>${s.nama}</td><td>${s.username}</td><td>${s.kodeSoal}</td><td><b>${s.totalBenar}</b></td><td>${s.statusTimer}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Belum ada data pada kode ini.</td></tr>';
         document.getElementById('adminMsg').innerHTML = '';
